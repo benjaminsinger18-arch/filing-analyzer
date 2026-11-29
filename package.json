@@ -12,7 +12,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "bench:build": "node scripts/build-benchmarks.mjs"
+    "bench:build": "node scripts/build-benchmarks.mjs",
+    "nuclear:build": "node scripts/build-nuclear.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
