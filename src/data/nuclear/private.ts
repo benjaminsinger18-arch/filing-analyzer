@@ -54,6 +54,7 @@ export const PRIVATE_COMPANIES: PrivateCompany[] = [
     hq: 'Los Angeles area, CA',
     stats: [{ value: 'Jun 2026', label: 'reactor went critical' }, { value: '2nd', label: 'in DOE pilot program' }],
     source: 'https://www.energy.gov/node/4859111',
+    website: 'https://www.valaratomics.com',
   },
   {
     name: 'Antares Nuclear',
