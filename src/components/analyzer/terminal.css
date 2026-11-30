@@ -1,50 +1,34 @@
-/* Palette: green #28e35d (up), magenta #b51b6b (down), cyan #4ddee5 (accent / middle tier); light theme uses slightly deeper green and cyan for contrast.
-   Exchange-terminal look: dense panels, green/red up/down colors, dark default with a light variant. */
+/* Light, simple dashboard look shared with the nuclear tracker and Signal Check:
+   cool gray desk, white cards, navy ink. Color only for status (green good, red bad, amber caution). Light only. */
 .terminal {
   /* Containing block for absolutely positioned children (e.g. sr-only text) so overflow clipping applies and the page itself never scrolls. */
   position: relative;
-  --bg: #f3f5f8;
+  --bg: #f2f4f7;
   --panel: #ffffff;
-  --panel-2: #f7f9fb;
-  --line: #e2e6ed;
-  --fg: #1b2430;
-  --muted: #6b7686;
-  --up: #17b84a;
-  --up-bg: rgb(40 227 93 / 0.16);
-  --down: #b51b6b;
-  --down-bg: rgb(181 27 107 / 0.12);
-  --warn: #0e9aa2;
-  --warn-bg: rgb(77 222 229 / 0.2);
-  --accent: #0e9aa2;
-  --depth-up: rgb(40 227 93 / 0.24);
-  --depth-down: rgb(181 27 107 / 0.18);
-  background: var(--bg);
+  --panel-2: #f9fafb;
+  --line: #e4e7ec;
+  --fg: #101828;
+  --muted: #475467;
+  --up: #067647;
+  --up-bg: #ecfdf3;
+  --down: #d92d20;
+  --down-bg: #fef3f2;
+  --warn: #b54708;
+  --warn-bg: #fffaeb;
+  --accent: #0e7490;
+  --leaf: #12b76a;
+  --sun: #f79009;
+  --depth-up: rgb(6 118 71 / 0.12);
+  --depth-down: rgb(217 45 32 / 0.12);
+  /* Soft sky tint at the top: the only decoration besides the energy stripe. */
+  background: radial-gradient(1200px 420px at 50% -120px, rgb(14 116 144 / 0.09), transparent 70%), var(--bg);
   color: var(--fg);
-  font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
-  font-size: 13px;
-}
-
-.terminal.dark {
-  --bg: #0a0d12;
-  --panel: #11151c;
-  --panel-2: #161b24;
-  --line: #1f2632;
-  --fg: #d5dbe5;
-  --muted: #7a8596;
-  --up: #28e35d;
-  --up-bg: rgb(40 227 93 / 0.16);
-  --down: #b51b6b;
-  --down-bg: rgb(181 27 107 / 0.28);
-  --warn: #4ddee5;
-  --warn-bg: rgb(77 222 229 / 0.16);
-  --accent: #4ddee5;
-  --depth-up: rgb(40 227 93 / 0.26);
-  --depth-down: rgb(181 27 107 / 0.55);
+  font-family: var(--font-ui), ui-sans-serif, system-ui, sans-serif;
+  font-size: 14px;
 }
 
 .terminal .num {
   font-variant-numeric: tabular-nums;
-  font-family: 'JetBrains Mono', 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 .terminal ::-webkit-scrollbar {
@@ -61,7 +45,7 @@
   background: var(--panel-2);
   border: 1px solid var(--line);
   color: var(--fg);
-  border-radius: 4px;
+  border-radius: 8px;
   outline: none;
 }
 .terminal button:focus-visible,
@@ -95,4 +79,13 @@
   .terminal > nav, .terminal > div:first-of-type, .terminal main { display: none !important; }
   .terminal > div { overflow: visible !important; }
   #appendix { padding: 0; }
+}
+
+/* Energy stripe under the nav: sun → leaf → sea. */
+.terminal .energy-stripe {
+  height: 3px;
+  background: linear-gradient(90deg, var(--sun), var(--leaf) 45%, var(--accent));
+}
+.terminal .brand-mark {
+  background: linear-gradient(135deg, var(--leaf), var(--accent));
 }
