@@ -1,6 +1,6 @@
 'use client'
 
-import { Bar, BarChart, CartesianGrid, Cell, LabelList, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Bar, BarChart, Cell, LabelList, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { RISK_MONTHS, usdM, type PublicRow } from './types'
 
 const CAP = 120
@@ -11,18 +11,17 @@ function Tip({ active, payload }: { active?: boolean; payload?: { payload: Datum
   const d = payload?.[0]?.payload
   if (!active || !d) return null
   return (
-    <div className="nk-tip">
-      <div className="font-medium">
-        {d.ticker} · {d.name}
+    <div className="tip">
+      <div className="font-semibold">{d.name}</div>
+      <div className="num">{Math.round(d.months)} months of runway</div>
+      <div className="num text-(--muted)">
+        {usdM(d.liquidity)} cash · {usdM(d.burn)}/yr burn
       </div>
-      <div className="num mt-1">Runway: {Math.round(d.months)} months</div>
-      <div className="num text-(--muted)">Cash: {usdM(d.liquidity)}</div>
-      <div className="num text-(--muted)">Burn: {usdM(d.burn)}/yr</div>
     </div>
   )
 }
 
-/** Horizontal bars of runway in months. Companies that generate cash are listed below rather than drawn. */
+/** Runway in months, one bar per company. Bars under 24 months are red. */
 export function RunwayChart({ rows }: { rows: PublicRow[] }) {
   const data: Datum[] = rows
     .filter((r) => r.runwayMonths != null)
@@ -34,59 +33,38 @@ export function RunwayChart({ rows }: { rows: PublicRow[] }) {
         name: r.name,
         months: m,
         shown: Math.min(m, CAP),
-        label: m > CAP ? `>${CAP} mo` : `${m < RISK_MONTHS ? '▲ ' : ''}${Math.round(m)} mo`,
+        label: m > CAP ? `${CAP}+ mo` : `${Math.round(m)} mo`,
         liquidity: r.liquidity,
         burn: r.annualBurn,
       }
     })
-  const positive = rows.filter((r) => r.annualBurn != null && r.annualBurn <= 0)
 
   return (
-    <div>
-      <div style={{ height: data.length * 44 + 40 }}>
-        <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data} layout="vertical" margin={{ top: 4, right: 64, bottom: 4, left: 0 }} barCategoryGap={10}>
-            <CartesianGrid horizontal={false} stroke="var(--line)" />
-            <XAxis
-              type="number"
-              domain={[0, CAP]}
-              ticks={[0, 24, 60, 120]}
-              tick={{ fill: 'var(--muted)', fontSize: 11 }}
-              axisLine={{ stroke: 'var(--line)' }}
-              tickLine={false}
-              unit=" mo"
+    <div style={{ height: data.length * 40 + 28 }}>
+      <ResponsiveContainer width="100%" height="100%">
+        <BarChart data={data} layout="vertical" margin={{ top: 0, right: 64, bottom: 0, left: 0 }} barCategoryGap={8}>
+          <XAxis type="number" domain={[0, CAP]} ticks={[0, 24, 60, 120]} tick={{ fill: 'var(--faint)', fontSize: 12 }} axisLine={false} tickLine={false} />
+          <YAxis type="category" dataKey="ticker" width={48} tick={{ fill: 'var(--ink)', fontSize: 13, fontWeight: 600 }} axisLine={false} tickLine={false} />
+          <Tooltip content={<Tip />} cursor={{ fill: 'var(--bg)' }} />
+          <ReferenceLine x={RISK_MONTHS} stroke="var(--pen)" strokeDasharray="3 3" />
+          <Bar dataKey="shown" radius={[0, 4, 4, 0]} maxBarSize={20}>
+            {data.map((d) => (
+              <Cell key={d.ticker} fill={d.months < RISK_MONTHS ? 'var(--pen)' : 'var(--bar)'} />
+            ))}
+            <LabelList
+              dataKey="label"
+              content={(p) => {
+                const { x = 0, y = 0, width = 0, height = 0, value } = p as { x?: number; y?: number; width?: number; height?: number; value?: string }
+                return (
+                  <text x={Number(x) + Number(width) + 6} y={Number(y) + Number(height) / 2} dy={4} fill="var(--ink)" fontSize={13} className="num">
+                    {value}
+                  </text>
+                )
+              }}
             />
-            <YAxis type="category" dataKey="ticker" width={52} tick={{ fill: 'var(--fg)', fontSize: 12 }} axisLine={false} tickLine={false} />
-            <Tooltip content={<Tip />} cursor={{ fill: 'var(--panel-2)' }} />
-            <ReferenceLine
-              x={RISK_MONTHS}
-              stroke="var(--nk-risk)"
-              strokeDasharray="4 4"
-            />
-            <Bar dataKey="shown" radius={[0, 4, 4, 0]} maxBarSize={22}>
-              {data.map((d) => (
-                <Cell key={d.ticker} fill={d.months < RISK_MONTHS ? 'var(--nk-risk)' : 'var(--nk-bar)'} />
-              ))}
-              <LabelList
-                dataKey="label"
-                content={(p) => {
-                  const { x = 0, y = 0, width = 0, height = 0, value } = p as { x?: number; y?: number; width?: number; height?: number; value?: string }
-                  return (
-                    <text x={Number(x) + Number(width) + 6} y={Number(y) + Number(height) / 2} dy={4} fill="var(--fg)" fontSize={12} style={{ whiteSpace: 'pre' }}>
-                      {value}
-                    </text>
-                  )
-                }}
-              />
-            </Bar>
-          </BarChart>
-        </ResponsiveContainer>
-      </div>
-      {positive.length > 0 && (
-        <p className="mt-1 text-xs text-(--muted)">
-          Cash positive, so no runway limit: {positive.map((r) => r.ticker).join(', ')}. Bars stop at {CAP} months.
-        </p>
-      )}
+          </Bar>
+        </BarChart>
+      </ResponsiveContainer>
     </div>
   )
 }
