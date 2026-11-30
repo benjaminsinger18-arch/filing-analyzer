@@ -1,124 +1,54 @@
-/* Tracker-only styles. Uses terminal.css tokens; chart colors validated with the dataviz validator against the dark panel #11151c. */
-.terminal.dark {
-  --nk-bar: #1fa3ab;
-  --nk-risk: #e5733f;
-}
-.terminal {
-  --nk-bar: #0c96a0;
-  --nk-risk: #c8541f;
+/* Nuclear tracker: same look as Signal Check. Cool gray desk, white sheets, navy ink, red pen for risk. Light only.
+   Chart pair #475467 / #d92d20 checked with the dataviz validator on white (CVD and contrast pass; gray is the intentional neutral). */
+.nk {
+  --bg: #f2f4f7;
+  --card: #ffffff;
+  --ink: #101828;
+  --muted: #475467;
+  --faint: #98a2b3;
+  --line: #e4e7ec;
+  --bar: #475467;
+  --pen: #d92d20;
+  --pass: #067647;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-nk), ui-sans-serif, system-ui, sans-serif;
 }
 
-.terminal .nk-panel,
-.terminal .nk-tile,
-.terminal .nk-card {
-  background: var(--panel);
+.nk .num {
+  font-variant-numeric: tabular-nums;
+}
+
+.nk .sheet {
+  background: var(--card);
   border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+}
+
+.nk a:focus-visible,
+.nk button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.nk .tab {
+  padding: 6px 12px;
   border-radius: 8px;
-}
-.terminal .nk-tile {
-  padding: 14px 16px;
-}
-.terminal .nk-panel {
-  padding: 16px;
-}
-.terminal .nk-card {
-  padding: 14px;
-  transition: border-color 120ms;
-}
-.terminal .nk-card:hover {
-  border-color: var(--accent);
-}
-.terminal .nk-risk-text {
-  color: var(--nk-risk);
-}
-
-.terminal .nk-badge,
-.terminal .nk-tag {
-  display: inline-block;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 1px 8px;
-  font-size: 11px;
+  font-size: 14px;
   color: var(--muted);
-  white-space: nowrap;
-}
-.terminal .nk-tag-accent {
-  color: var(--accent);
-  border-color: var(--accent);
-}
-
-.terminal .nk-chip {
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 4px 12px;
-  font-size: 12px;
-  background: var(--panel);
   cursor: pointer;
 }
-.terminal .nk-chip[aria-pressed='true'] {
-  border-color: var(--accent);
-  color: var(--accent);
-  background: var(--warn-bg);
+.nk .tab[aria-pressed='true'] {
+  background: var(--ink);
+  color: #fff;
 }
 
-.terminal .nk-tip {
-  background: var(--panel-2);
+.nk .tip {
+  background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 8px;
   padding: 8px 10px;
-  font-size: 12px;
-}
-
-.terminal .nk-meter {
-  height: 4px;
-  border-radius: 2px;
-  background: var(--panel-2);
-  overflow: hidden;
-  width: 72px;
-  margin-left: auto;
-  margin-top: 4px;
-}
-.terminal .nk-meter > span {
-  display: block;
-  height: 100%;
-  border-radius: 2px;
-}
-
-.terminal .nk-table thead th {
-  position: sticky;
-  top: 0;
-  background: var(--panel);
-}
-.terminal .nk-table tbody tr:hover {
-  background: var(--panel-2);
-}
-
-/* Phones: each public-company row becomes a stacked card. */
-@media (max-width: 640px) {
-  .terminal .nk-table thead {
-    display: none;
-  }
-  .terminal .nk-table,
-  .terminal .nk-table tbody,
-  .terminal .nk-table tr,
-  .terminal .nk-table td {
-    display: block;
-    width: 100%;
-  }
-  .terminal .nk-table tr {
-    padding: 8px 0;
-  }
-  .terminal .nk-table td {
-    text-align: left !important;
-    padding: 4px 12px;
-  }
-  .terminal .nk-table td[data-label]::before {
-    content: attr(data-label);
-    display: block;
-    font-size: 11px;
-    color: var(--muted);
-  }
-  .terminal .nk-meter {
-    margin-left: 0;
-  }
+  font-size: 13px;
+  box-shadow: 0 4px 12px rgba(16, 24, 40, 0.08);
 }
