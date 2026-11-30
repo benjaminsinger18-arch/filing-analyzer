@@ -52,3 +52,9 @@
   font-size: 13px;
   box-shadow: 0 4px 12px rgba(16, 24, 40, 0.08);
 }
+
+.nk .card {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
