@@ -99,7 +99,7 @@ export default function NuclearPage() {
 
       <section className="sheet mt-6 p-5 sm:p-8">
         <h2 className="text-xl font-bold">Private fission and fusion</h2>
-        <p className="mb-4 text-sm text-(--muted)">Latest sourced milestone for each.</p>
+        <p className="mb-4 text-sm text-(--muted)">Latest sourced stats.</p>
         <PrivateGrid companies={PRIVATE_COMPANIES} />
       </section>
 

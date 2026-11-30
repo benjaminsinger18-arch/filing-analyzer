@@ -21,11 +21,11 @@ export function PrivateGrid({ companies }: { companies: PrivateCompany[] }) {
           </button>
         ))}
       </div>
-      <ul className="mt-4 divide-y divide-(--line)">
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
         {shown.map((c) => (
-          <li key={c.name} className="py-4">
-            <div className="flex items-baseline justify-between gap-3">
-              <span className="font-semibold">
+          <article key={c.name} className="card flex flex-col p-4">
+            <div className="flex items-baseline justify-between gap-2">
+              <h3 className="font-bold">
                 {c.website ? (
                   <a className="hover:underline" href={c.website} target="_blank" rel="noreferrer">
                     {c.name}
@@ -33,26 +33,26 @@ export function PrivateGrid({ companies }: { companies: PrivateCompany[] }) {
                 ) : (
                   c.name
                 )}
-              </span>
-              <span className="shrink-0 text-sm text-(--muted)">{c.hq}</span>
+              </h3>
+              <span className="shrink-0 text-xs text-(--muted)">{c.hq}</span>
             </div>
             <p className="text-sm text-(--muted)">{c.tech}</p>
-            {c.highlight && (
-              <p className="mt-1 text-sm">
-                {c.highlight}
-                {c.source && (
-                  <>
-                    {' '}
-                    <a className="text-(--muted) underline underline-offset-2 hover:text-(--ink)" href={c.source} target="_blank" rel="noreferrer">
-                      Source
-                    </a>
-                  </>
-                )}
-              </p>
+            <ul className="mt-3 flex-1 space-y-1.5">
+              {c.stats.map((s) => (
+                <li key={s.value + s.label} className="flex items-baseline gap-2 text-sm">
+                  <span className="num shrink-0 font-bold">{s.value}</span>
+                  <span className="text-(--muted)">{s.label}</span>
+                </li>
+              ))}
+            </ul>
+            {c.source && (
+              <a className="mt-3 self-start text-xs text-(--faint) underline underline-offset-2 hover:text-(--ink)" href={c.source} target="_blank" rel="noreferrer">
+                Source
+              </a>
             )}
-          </li>
+          </article>
         ))}
-      </ul>
+      </div>
     </div>
   )
 }
