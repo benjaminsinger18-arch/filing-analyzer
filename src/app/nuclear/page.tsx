@@ -4,12 +4,21 @@ import facts from '@/data/nuclear/facts.json'
 import { PRIVATE_COMPANIES } from '@/data/nuclear/private'
 import { snapshot, type Facts } from '@/lib/nuclear'
 import { PrivateGrid } from '@/components/nuclear/private-grid'
+import { Logo } from '@/components/nuclear/logo'
 import { RunwayChart } from '@/components/nuclear/runway-chart'
 import { fmtDate, RISK_MONTHS, usdCompact, usdM, type PublicRow } from '@/components/nuclear/types'
 
 export const metadata: Metadata = {
   title: 'Advanced Nuclear Tracker',
   description: 'Cash, burn and runway for public advanced-nuclear companies from SEC filings, plus private reactor and fusion startups.',
+}
+
+const SITES: Record<string, string> = {
+  OKLO: 'https://www.oklo.com',
+  SMR: 'https://www.nuscalepower.com',
+  NNE: 'https://nanonuclearenergy.com',
+  LEU: 'https://www.centrusenergy.com',
+  BWXT: 'https://www.bwxt.com',
 }
 
 const NAMES: Record<string, string> = {
@@ -78,10 +87,15 @@ export default function NuclearPage() {
               return (
                 <tr key={r.ticker} className="border-b border-(--line) last:border-0">
                   <td className="py-3">
-                    <Link className="font-semibold hover:underline" href={`/?t=${r.ticker}`} title={`Full filing analysis for ${r.name}`}>
-                      {r.name}
-                    </Link>
-                    <div className="text-sm text-(--muted)">{r.ticker}</div>
+                    <div className="flex items-center gap-3">
+                      <Logo name={r.name} site={SITES[r.ticker]} />
+                      <div>
+                        <Link className="font-semibold hover:underline" href={`/?t=${r.ticker}`} title={`Full filing analysis for ${r.name}`}>
+                          {r.name}
+                        </Link>
+                        <div className="text-sm text-(--muted)">{r.ticker}</div>
+                      </div>
+                    </div>
                   </td>
                   <td className="num py-3 text-right">{usdM(r.liquidity)}</td>
                   <td className="num py-3 text-right">

@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import type { PrivateCompany } from '@/data/nuclear/private'
+import { Logo } from './logo'
 
 const FILTERS = ['All', 'Fission', 'Fusion', 'Bay Area'] as const
 type Filter = (typeof FILTERS)[number]
@@ -24,8 +25,9 @@ export function PrivateGrid({ companies }: { companies: PrivateCompany[] }) {
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         {shown.map((c) => (
           <article key={c.name} className="card flex flex-col p-4">
-            <div className="flex items-baseline justify-between gap-2">
-              <h3 className="font-bold">
+            <div className="flex items-center gap-3">
+              <Logo name={c.name} site={c.website} />
+              <h3 className="min-w-0 flex-1 font-bold">
                 {c.website ? (
                   <a className="hover:underline" href={c.website} target="_blank" rel="noreferrer">
                     {c.name}
@@ -34,7 +36,7 @@ export function PrivateGrid({ companies }: { companies: PrivateCompany[] }) {
                   c.name
                 )}
               </h3>
-              <span className="shrink-0 text-xs text-(--muted)">{c.hq}</span>
+              <span className="shrink-0 self-start text-xs text-(--muted)">{c.hq}</span>
             </div>
             <p className="text-sm text-(--muted)">{c.tech}</p>
             <ul className="mt-3 flex-1 space-y-1.5">
