@@ -56,13 +56,7 @@ export default function NuclearPage() {
     <main className="terminal dark min-h-svh overflow-auto">
       <div className="mx-auto max-w-6xl px-4 py-8">
         <header className="mb-6">
-          <p className="text-xs text-(--muted)">
-            <Link className="text-(--accent) hover:underline" href="/">
-              Filing Analyzer
-            </Link>{' '}
-            / Advanced Nuclear Tracker
-          </p>
-          <h1 className="mt-3 text-3xl font-semibold tracking-tight">Advanced Nuclear Tracker</h1>
+          <h1 className="text-3xl font-semibold tracking-tight">Advanced Nuclear Tracker</h1>
           <p className="mt-2 max-w-3xl text-sm text-(--muted)">
             Data centers need power that never turns off, and new reactors are racing to supply it. Who has the cash to finish, and who is
             building in private?
@@ -143,6 +137,13 @@ export default function NuclearPage() {
           <p>
             Burn = operating cash outflow plus capital spending. Runway assumes no new funding. Public data from SEC EDGAR company facts;
             private milestones are hand-checked. Not investment advice.
+          </p>
+          <p className="mt-2">
+            Built on{' '}
+            <Link className="text-(--accent) hover:underline" href="/">
+              Filing Analyzer
+            </Link>
+            , an open-source tool that reads any public company&apos;s SEC filings.
           </p>
         </footer>
       </div>
