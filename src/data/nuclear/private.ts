@@ -1,7 +1,7 @@
 /**
  * Private advanced-nuclear companies on the /nuclear page. Curated by hand: every funding or deal
  * claim has a source link, and anything not confirmed is left out rather than guessed.
- * Last reviewed 2026-11-28.
+ * Last reviewed 2026-11-29.
  */
 export type Segment = 'Fission' | 'Fusion'
 
@@ -25,6 +25,8 @@ export const PRIVATE_COMPANIES: PrivateCompany[] = [
     hq: 'Alameda, CA',
     bayArea: true,
     website: 'https://kairospower.com',
+    highlight: 'Broke ground on Hermes 2 in Oak Ridge, TN (Apr 2026), tied to a 500 MW Google/TVA deal',
+    source: 'https://www.ans.org/news/2026-04-21/article-7964/kairos-power-breaks-ground-on-first-powerproducing-reactor-in-oak-ridge/',
   },
   {
     name: 'Deep Fission',
@@ -33,6 +35,8 @@ export const PRIVATE_COMPANIES: PrivateCompany[] = [
     hq: 'Berkeley, CA',
     bayArea: true,
     website: 'https://deepfission.com',
+    highlight: '$80M private placement including Blue Owl (Feb 2026); filed for a Nasdaq IPO (May 2026)',
+    source: 'https://www.orrick.com/en/News/2026/02/Deep-Fission-Closes-80-Million-Private-Placement',
   },
   {
     name: 'Radiant',
@@ -40,12 +44,16 @@ export const PRIVATE_COMPANIES: PrivateCompany[] = [
     tech: 'Factory-built, high-temperature gas-cooled microreactor',
     hq: 'El Segundo, CA',
     website: 'https://www.radiantnuclear.com',
+    highlight: 'Kaleidos microreactor shipped to Idaho National Lab for DOME testing (Aug 2026)',
+    source: 'https://radiantnuclear.com/news/kaleidos-has-left-the-building',
   },
   {
     name: 'Valar Atomics',
     segment: 'Fission',
     tech: 'Small gas-cooled modular reactors',
     hq: 'Los Angeles area, CA',
+    highlight: "Ward 250 reached criticality in Utah (June 2026), the second in DOE's Reactor Pilot Program",
+    source: 'https://www.energy.gov/node/4859111',
   },
   {
     name: 'Antares Nuclear',
@@ -61,6 +69,8 @@ export const PRIVATE_COMPANIES: PrivateCompany[] = [
     tech: 'Factory-built small modular reactors aimed at data centers',
     hq: 'Austin, TX',
     website: 'https://www.aalo.com',
+    highlight: '$100M Series B led by Valor (Aug 2025); building the 10 MWe Aalo-X at Idaho National Lab',
+    source: 'https://www.businesswire.com/news/home/20250820559252/en/Aalo-Atomics-Secures-100-Million-in-Series-B-Funding-to-Build-Modular-Nuclear-Plants-Purpose-Built-for-Powering-AI-Data-Centers/',
   },
   {
     name: 'Last Energy',
@@ -68,6 +78,8 @@ export const PRIVATE_COMPANIES: PrivateCompany[] = [
     tech: 'Modular 20 MW pressurized water micro-reactors',
     hq: 'Washington, DC',
     website: 'https://www.lastenergy.com',
+    highlight: '$100M Series C (Dec 2025) to fully fund a 5 MW pilot at Texas A&M',
+    source: 'https://techcrunch.com/2025/12/16/nuclear-startup-last-energy-raises-100m-for-its-steel-encased-micro-reactor',
   },
   {
     name: 'X-energy',
@@ -75,6 +87,8 @@ export const PRIVATE_COMPANIES: PrivateCompany[] = [
     tech: 'Pebble-bed high-temperature gas-cooled small modular reactor',
     hq: 'Rockville, MD',
     website: 'https://x-energy.com',
+    highlight: 'NRC construction permit for the 4-unit Long Mott plant with Dow in Texas (Nov 2026)',
+    source: 'https://www.ans.org/news/article-8573/nrc-issues-construction-permit-for-dowxenergy-long-mott-project/',
   },
   {
     name: 'TerraPower',
@@ -82,6 +96,8 @@ export const PRIVATE_COMPANIES: PrivateCompany[] = [
     tech: 'Sodium-cooled fast reactor with molten-salt storage (Natrium)',
     hq: 'Bellevue, WA',
     website: 'https://www.terrapower.com',
+    highlight: 'First NRC construction permit for a commercial non-light-water reactor: Natrium, Wyoming (Mar 2026)',
+    source: 'https://www.ans.org/news/2026-03-04/article-7818/nrc-approves-terrapower-construction-permit/',
   },
   {
     name: 'newcleo',
@@ -126,5 +142,7 @@ export const PRIVATE_COMPANIES: PrivateCompany[] = [
     tech: 'Sheared-flow Z-pinch fusion',
     hq: 'Seattle, WA',
     website: 'https://www.zapenergy.com',
+    highlight: 'DOE approved two capacitor milestones in its fusion milestone program (Oct 2026)',
+    source: 'https://ans.org/news/article-8481/three-fusion-companies-in-does-milestone-program-have-updates',
   },
 ]
