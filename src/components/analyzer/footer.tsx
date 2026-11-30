@@ -1,6 +1,6 @@
 export function Footer() {
   return (
-    <footer className="px-3 py-4 text-[11px] text-(--muted)">
+    <footer className="px-4 py-6 text-sm text-(--muted)">
       <p>
         Filings from SEC EDGAR. Industry averages from Damodaran (US, January 2026). Market ratios from Finnhub. Prices from Alpha Vantage or Yahoo Finance.
       </p>

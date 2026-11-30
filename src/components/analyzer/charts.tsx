@@ -55,7 +55,7 @@ export function FundamentalsChart({ fin, tab }: { fin: Financials; tab: ChartTab
               const p = payload[0].payload as (typeof rows)[number]
               const chg = p.hasPrior && p.prior !== 0 ? (p.cur - p.prior) / Math.abs(p.prior) : null
               return (
-                <div className="rounded border border-(--line) bg-(--panel) px-3 py-2 text-xs text-(--fg) shadow-lg">
+                <div className="rounded-lg border border-(--line) bg-(--panel) px-3 py-2 text-sm text-(--fg) shadow-lg">
                   <p className="font-semibold">{p.name}</p>
                   {p.has ? <p className="num">{src.curLabel}: {compactUsd(p.cur)}</p> : null}
                   {p.hasPrior ? <p className="num text-(--muted)">{src.priorLabel}: {compactUsd(p.prior)}</p> : null}
@@ -64,8 +64,8 @@ export function FundamentalsChart({ fin, tab }: { fin: Financials; tab: ChartTab
               )
             }}
           />
-          <Bar dataKey="prior" fill="var(--line)" radius={[3, 3, 0, 0]} maxBarSize={36} />
-          <Bar dataKey="cur" radius={[3, 3, 0, 0]} maxBarSize={36}>
+          <Bar dataKey="prior" fill="var(--line)" radius={[4, 4, 0, 0]} maxBarSize={36} />
+          <Bar dataKey="cur" radius={[4, 4, 0, 0]} maxBarSize={36}>
             {rows.map((r) => (
               <Cell key={r.name} fill={changeColor(r.item, r.cur, r.prior)} />
             ))}
@@ -81,16 +81,16 @@ export function StatStrip({ fin }: { fin: Financials }) {
   const items = (['revenue', 'operatingIncome', 'netIncome', 'epsDiluted'] as LineItem[]).filter((i) => src.cur[i])
   if (!items.length) return null
   return (
-    <div className="flex flex-wrap gap-px bg-(--line)">
+    <div className="grid grid-cols-2 gap-3 p-4 pb-2 xl:grid-cols-4">
       {items.map((i) => {
         const cur = src.cur[i]!.value
         const prior = src.prior[i]?.value
         const chg = prior !== undefined && prior > 0 ? (cur - prior) / prior : null
         return (
-          <div key={i} className="min-w-40 flex-1 bg-(--panel) px-3 py-2">
-            <p className="text-[11px] text-(--muted)">{LINE_ITEM_LABELS[i]}</p>
-            <p className="num text-base font-semibold">{i === 'epsDiluted' ? `$${cur.toFixed(2)}` : compactUsd(cur)}</p>
-            {chg !== null ? <p className={cn('num text-xs', chg >= 0 ? 'text-(--up)' : 'text-(--down)')}>{chg >= 0 ? '+' : ''}{(chg * 100).toFixed(1)}%</p> : null}
+          <div key={i} className="rounded-xl border border-(--line) bg-(--panel-2) px-4 py-3">
+            <p className="text-sm text-(--muted)">{LINE_ITEM_LABELS[i]}</p>
+            <p className="num mt-1 text-xl font-bold">{i === 'epsDiluted' ? `$${cur.toFixed(2)}` : compactUsd(cur)}</p>
+            {chg !== null ? <p className={cn('num text-sm font-medium', chg >= 0 ? 'text-(--up)' : 'text-(--down)')}>{chg >= 0 ? '+' : ''}{(chg * 100).toFixed(1)}%</p> : null}
           </div>
         )
       })}

@@ -1,7 +1,7 @@
 'use client'
 
 import { Fragment } from 'react'
-import { Check, Moon, SlidersHorizontal, Sun, Upload } from 'lucide-react'
+import { Check, FileSearch, Leaf, SlidersHorizontal, Sun, Upload, Wind } from 'lucide-react'
 import './terminal.css'
 
 import { RATIO_MODULES } from '@/modules/registry'
@@ -37,7 +37,6 @@ export function Analyzer() {
     clearHistory,
     compareKeys,
     compared,
-    dark,
     disableAllModules,
     drag,
     enableAllModules,
@@ -93,22 +92,17 @@ export function Analyzer() {
     symbol,
     ticker,
     toggleModule,
-    toggleTheme,
   } = useAnalyzer()
 
   return (
-    <div className={cn('terminal flex h-svh flex-col overflow-clip', dark && 'dark')}>
-      <nav className="flex h-11 shrink-0 items-center justify-between gap-4 border-b border-(--line) bg-(--panel) px-3">
-        <div className="flex items-center gap-5">
-          <div className="flex items-center gap-2">
-            <span className="flex h-5 items-end gap-0.5" aria-hidden>
-              <i className="block h-3 w-1 bg-(--down)" />
-              <i className="block h-5 w-1 bg-(--up)" />
-              <i className="block h-4 w-1 bg-(--down)" />
-            </span>
-            <span className="text-base font-bold tracking-wide">FILING ANALYZER</span>
-          </div>
-          <span className="hidden text-xs text-(--muted) sm:inline">10-K / 10-Q analyzer</span>
+    <div className="terminal flex h-svh flex-col overflow-clip">
+      <nav className="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-(--line) bg-(--panel) px-4">
+        <div className="flex items-center gap-3">
+          <span className="brand-mark grid size-8 place-items-center rounded-lg text-white" aria-hidden>
+            <Leaf className="size-4" />
+          </span>
+          <span className="text-lg font-bold tracking-tight">Filing Analyzer</span>
+          <span className="hidden text-sm text-(--muted) sm:inline">Any 10-K or 10-Q, scored in seconds. Not investment advice.</span>
         </div>
         <div className="flex items-center gap-2">
           <a href="#appendix" onClick={(e) => jumpTo(e, 'appendix')} className="rounded px-2 py-1 text-xs text-(--muted) hover:text-(--fg)">Appendix</a>
@@ -132,15 +126,9 @@ export function Analyzer() {
               ))}
             </div>
           </details>
-          <button type="button" onClick={toggleTheme} aria-label="Toggle theme" className="rounded p-1.5 text-(--muted) hover:text-(--fg)">
-            {dark ? <Sun className="size-4" /> : <Moon className="size-4" />}
-          </button>
         </div>
       </nav>
-
-      <div className="shrink-0 border-b border-(--line) bg-(--panel-2) px-3 py-1 text-[11px] text-(--muted)">
-        Rules-based screen of one filing. Not investment advice.
-      </div>
+      <div className="energy-stripe shrink-0" aria-hidden />
 
       <div id="scroller" className="min-h-0 flex-1 overflow-y-auto scroll-smooth">
       {fin ? (
@@ -150,9 +138,9 @@ export function Analyzer() {
           ))}
         </nav>
       ) : null}
-      <main className="grid grid-cols-1 gap-2 p-2 lg:h-[calc(100svh-4.5rem)] lg:grid-cols-[280px_minmax(0,1fr)_340px] lg:overflow-hidden">
+      <main className={cn('grid grid-cols-1 gap-4 p-4', fin || history.length ? 'lg:h-[calc(100svh-3.5rem)] lg:grid-cols-[260px_minmax(0,1fr)_360px] lg:overflow-hidden' : 'mx-auto w-full max-w-3xl pt-10')}>
         {/* Left: watchlist + observations */}
-        <div className="flex min-h-0 flex-col gap-2 lg:overflow-y-auto">
+        <div className="flex min-h-0 flex-col gap-4 lg:overflow-y-auto">
           {history.length ? (
           <Panel title="Analyzed" className="shrink-0" right={<button type="button" onClick={clearHistory} className="text-[11px] text-(--accent) hover:underline">Clear</button>}>
             <div className="max-h-72 overflow-y-auto">
@@ -195,9 +183,30 @@ export function Analyzer() {
         </div>
 
         {/* Center: header, chart, loader, tables */}
-        <div className="flex min-h-0 flex-col gap-2 lg:overflow-y-auto">
+        <div className="flex min-h-0 flex-col gap-4 lg:overflow-y-auto">
+          {!fin ? (
+            <section className="rounded-2xl border border-(--line) bg-(--panel) p-6 shadow-[0_1px_2px_rgba(16,24,40,0.05)] sm:p-8">
+              <h1 className="text-3xl font-bold leading-tight tracking-tight sm:text-4xl">Read any company&apos;s filings in seconds.</h1>
+              <p className="mt-2 max-w-xl text-(--muted)">Pick a ticker. Get the key numbers, ratios and a plain-English score, straight from SEC filings.</p>
+              <dl className="mt-6 grid gap-4 sm:grid-cols-3">
+                {([
+                  [FileSearch, 'Straight from the SEC', '10-K and 10-Q data, no middleman.'],
+                  [Wind, 'Ratios, explained', 'Each one shows its formula.'],
+                  [Sun, 'Energy deep-dive', 'Nuclear cash and runway tracker.'],
+                ] as const).map(([Icon, t, d]) => (
+                  <div key={t} className="flex gap-3">
+                    <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-(--up-bg) text-(--accent)"><Icon className="size-4" /></span>
+                    <div>
+                      <dt className="font-semibold">{t === 'Energy deep-dive' ? <a href="/nuclear" className="hover:underline">{t}</a> : t}</dt>
+                      <dd className="text-sm text-(--muted)">{d}</dd>
+                    </div>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          ) : null}
           <Panel title="Load filing" className="relative shrink-0">
-            <div className="grid grid-cols-1 gap-3 p-3 md:grid-cols-2">
+            <div className={cn('grid grid-cols-1 gap-3 p-4', !fin && 'md:grid-cols-2')}>
               <div className="flex flex-col gap-2">
                 <p className="text-xs font-semibold">Search company or ticker</p>
                 <div className="flex flex-wrap gap-2">
@@ -226,7 +235,7 @@ export function Analyzer() {
                       placeholder="Apple or AAPL"
                       aria-label="Ticker"
                       autoComplete="off"
-                      className="h-8 w-56 px-2"
+                      className="h-9 w-56 px-3"
                     />
                     {suggestOpen && suggest.length > 0 && !symbol ? (
                       <ul className="absolute z-30 mt-1 max-h-72 w-80 overflow-y-auto rounded-md border border-(--line) bg-(--panel) py-1 shadow-xl" role="listbox">
@@ -251,7 +260,7 @@ export function Analyzer() {
                       </ul>
                     ) : null}
                   </div>
-                  <select value={formType} onChange={(e) => changeForm(e.target.value as '10-K' | '10-Q')} aria-label="Form type" className="h-8 px-2">
+                  <select value={formType} onChange={(e) => changeForm(e.target.value as '10-K' | '10-Q')} aria-label="Form type" className="h-9 px-2">
                     <option>10-K</option>
                     <option>10-Q</option>
                   </select>
@@ -274,7 +283,7 @@ export function Analyzer() {
                             <span className="num flex items-center gap-1.5">
                               {selected ? <Check className="size-3.5 text-(--accent)" /> : null}
                               {f.form} · {f.reportDate}
-                              {selected ? <span className="rounded bg-(--accent) px-1.5 py-px text-[10px] font-bold text-black">LOADED</span> : null}
+                              {selected ? <span className="rounded bg-(--accent) px-1.5 py-px text-[10px] font-bold text-white">LOADED</span> : null}
                             </span>
                             <span className="num font-normal text-(--muted)">filed {f.filingDate}</span>
                           </button>
@@ -311,7 +320,7 @@ export function Analyzer() {
                 onDragOver={(e) => { e.preventDefault(); setDrag(true) }}
                 onDragLeave={() => setDrag(false)}
                 onDrop={(e) => { e.preventDefault(); setDrag(false); const f = e.dataTransfer.files[0]; if (f) void handleFile(f) }}
-                className={cn('flex flex-col items-center justify-center gap-1.5 rounded border border-dashed border-(--line) p-4 text-center', drag && 'bg-(--panel-2)')}
+                className={cn('flex flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-(--line) p-4 text-center', drag && 'bg-(--panel-2)', fin && 'hidden')}
               >
                 <Upload className="size-4 text-(--muted)" />
                 <p className="text-xs font-semibold">Drop a 10-K / 10-Q .htm file</p>
@@ -343,7 +352,7 @@ export function Analyzer() {
             title={`${fin.meta.ticker ?? ''} ${fin.meta.name}`.trim()}
             right={
               fin ? (
-                <div className="flex items-center gap-2 text-[11px] text-(--muted)">
+                <div className="flex flex-wrap items-center gap-2 text-xs text-(--muted)">
                   <Chip className="bg-(--panel-2) text-(--fg)">{fin.meta.form}{fin.meta.fiscalPeriod ? ` ${fin.meta.fiscalPeriod}` : ''}</Chip>
                   {fin.basis === 'quarter' ? <Chip className="bg-(--warn-bg) text-(--warn)" >Annualized x4</Chip> : null}
                   <span className="num">period end {fin.meta.periodEnd}</span>
@@ -363,7 +372,7 @@ export function Analyzer() {
                 </div>
               ) : null
             }
-            className="shrink-0"
+            className="order-first shrink-0"
           >
             {fin ? (
               <>
@@ -386,7 +395,7 @@ export function Analyzer() {
         </div>
 
         {/* Right: rating + ratio book */}
-        <div className="flex min-h-0 flex-col gap-2 lg:overflow-y-auto">
+        <div className="flex min-h-0 flex-col gap-4 lg:overflow-y-auto">
           {rating && rating.composite !== null ? (
           <Panel id="rating" title="Screening rating" className="shrink-0">
             {rating ? (
@@ -426,7 +435,7 @@ export function Analyzer() {
         </div>
       </main>
       {fin ? (
-      <section id="appendix" className="p-2 pt-0">
+      <section id="appendix" className="p-4 pt-0">
     <Panel
       sticky
       title="Appendix"
