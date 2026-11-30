@@ -1,0 +1,124 @@
+/* Tracker-only styles. Uses terminal.css tokens; chart colors validated with the dataviz validator against the dark panel #11151c. */
+.terminal.dark {
+  --nk-bar: #1fa3ab;
+  --nk-risk: #e5733f;
+}
+.terminal {
+  --nk-bar: #0c96a0;
+  --nk-risk: #c8541f;
+}
+
+.terminal .nk-panel,
+.terminal .nk-tile,
+.terminal .nk-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.terminal .nk-tile {
+  padding: 14px 16px;
+}
+.terminal .nk-panel {
+  padding: 16px;
+}
+.terminal .nk-card {
+  padding: 14px;
+  transition: border-color 120ms;
+}
+.terminal .nk-card:hover {
+  border-color: var(--accent);
+}
+.terminal .nk-risk-text {
+  color: var(--nk-risk);
+}
+
+.terminal .nk-badge,
+.terminal .nk-tag {
+  display: inline-block;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 1px 8px;
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.terminal .nk-tag-accent {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.terminal .nk-chip {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 12px;
+  background: var(--panel);
+  cursor: pointer;
+}
+.terminal .nk-chip[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--warn-bg);
+}
+
+.terminal .nk-tip {
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 12px;
+}
+
+.terminal .nk-meter {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--panel-2);
+  overflow: hidden;
+  width: 72px;
+  margin-left: auto;
+  margin-top: 4px;
+}
+.terminal .nk-meter > span {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+}
+
+.terminal .nk-table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--panel);
+}
+.terminal .nk-table tbody tr:hover {
+  background: var(--panel-2);
+}
+
+/* Phones: each public-company row becomes a stacked card. */
+@media (max-width: 640px) {
+  .terminal .nk-table thead {
+    display: none;
+  }
+  .terminal .nk-table,
+  .terminal .nk-table tbody,
+  .terminal .nk-table tr,
+  .terminal .nk-table td {
+    display: block;
+    width: 100%;
+  }
+  .terminal .nk-table tr {
+    padding: 8px 0;
+  }
+  .terminal .nk-table td {
+    text-align: left !important;
+    padding: 4px 12px;
+  }
+  .terminal .nk-table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .terminal .nk-meter {
+    margin-left: 0;
+  }
+}
