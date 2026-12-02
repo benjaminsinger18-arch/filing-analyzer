@@ -51,6 +51,35 @@ export function trailingTwelveMonths(facts: Fact[] | undefined): Ttm | null {
 }
 
 const SHORT_TERM = ['ShortTermInvestments', 'MarketableSecuritiesCurrent', 'AvailableForSaleSecuritiesDebtSecuritiesCurrent']
+const LONG_TERM = ['LongTermInvestments', 'AvailableForSaleSecuritiesDebtSecuritiesNoncurrent']
+const EQUITY_RAISED = ['ProceedsFromIssuanceOfCommonStock', 'ProceedsFromIssuanceOrSaleOfEquity']
+
+/** First concept in `concepts` with a balance on `end` (concepts are alternatives, so never added together). */
+function investmentsAt(facts: Facts, concepts: string[], end: string): number {
+  for (const c of concepts) {
+    const hit = dedupe((facts[c] ?? []).filter((f) => !f.start)).find((f) => f.end === end)
+    if (hit) return hit.val
+  }
+  return 0
+}
+
+/** Cash plus short- and long-term investments at each balance-sheet date, oldest first (last `n` dates). */
+export function liquidityHistory(facts: Facts, n = 8): { end: string; val: number }[] {
+  const cash = dedupe((facts.CashAndCashEquivalentsAtCarryingValue ?? []).filter((f) => !f.start))
+  return cash.slice(-n).map((c) => ({ end: c.end, val: c.val + investmentsAt(facts, SHORT_TERM, c.end) + investmentsAt(facts, LONG_TERM, c.end) }))
+}
+
+/**
+ * Year-over-year growth in weighted-average basic shares, comparing the latest quarter with the
+ * same quarter a year earlier. Positive = dilution.
+ */
+export function shareGrowth(facts: Fact[] | undefined): number | null {
+  const qs = dedupe((facts ?? []).filter((f) => f.start && days(f.start, f.end) >= 80 && days(f.start, f.end) <= 100))
+  const cur = qs.at(-1)
+  if (!cur) return null
+  const prior = qs.find((f) => Math.abs(days(f.end, cur.end) - 365) <= 10)
+  return prior && prior.val > 0 ? cur.val / prior.val - 1 : null
+}
 const REVENUE = ['Revenues', 'RevenueFromContractWithCustomerExcludingAssessedTax']
 
 export type Snapshot = {
@@ -62,20 +91,17 @@ export type Snapshot = {
   annualBurn: number | null
   runwayMonths: number | null
   burnMethod: Ttm['method'] | null
+  /** Cash raised from selling stock over the trailing twelve months; null if not reported as a standard line. */
+  raised12m: number | null
+  /** Year-over-year growth in weighted-average shares (dilution). */
+  shareGrowthYoY: number | null
+  history: { end: string; val: number }[]
 }
 
 export function snapshot(facts: Facts): Snapshot {
   const cash = latestInstant(facts.CashAndCashEquivalentsAtCarryingValue)
-  let liquidity: number | null = cash?.val ?? null
-  if (cash) {
-    for (const c of SHORT_TERM) {
-      const st = latestInstant(facts[c])
-      if (st && st.end === cash.end) {
-        liquidity! += st.val
-        break
-      }
-    }
-  }
+  // Cash + marketable investments, short- and long-term (e.g. Treasuries maturing in over a year), on the cash date.
+  const liquidity: number | null = cash ? cash.val + investmentsAt(facts, SHORT_TERM, cash.end) + investmentsAt(facts, LONG_TERM, cash.end) : null
 
   const ocf = trailingTwelveMonths(facts.NetCashProvidedByUsedInOperatingActivities)
   const capex = trailingTwelveMonths(facts.PaymentsToAcquirePropertyPlantAndEquipment)
@@ -93,5 +119,8 @@ export function snapshot(facts: Facts): Snapshot {
     annualBurn,
     runwayMonths,
     burnMethod: ocf?.method ?? null,
+    raised12m: EQUITY_RAISED.map((c) => trailingTwelveMonths(facts[c])).find((r) => r != null)?.val ?? null,
+    shareGrowthYoY: shareGrowth(facts.WeightedAverageNumberOfSharesOutstandingBasic),
+    history: liquidityHistory(facts),
   }
 }
