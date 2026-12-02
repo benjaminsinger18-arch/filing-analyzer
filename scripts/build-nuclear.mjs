@@ -9,11 +9,16 @@ const CONCEPTS = [
   'ShortTermInvestments',
   'MarketableSecuritiesCurrent',
   'AvailableForSaleSecuritiesDebtSecuritiesCurrent',
+  'LongTermInvestments',
+  'AvailableForSaleSecuritiesDebtSecuritiesNoncurrent',
   'NetCashProvidedByUsedInOperatingActivities',
   'PaymentsToAcquirePropertyPlantAndEquipment',
   'NetIncomeLoss',
   'Revenues',
   'RevenueFromContractWithCustomerExcludingAssessedTax',
+  'ProceedsFromIssuanceOfCommonStock',
+  'ProceedsFromIssuanceOrSaleOfEquity',
+  'WeightedAverageNumberOfSharesOutstandingBasic',
 ]
 const OUT = new URL('../src/data/nuclear/facts.json', import.meta.url)
 
@@ -42,7 +47,8 @@ for (const t of TICKERS) {
   const cf = await get(`https://data.sec.gov/api/xbrl/companyfacts/CIK${cik}.json`)
   const facts = {}
   for (const c of CONCEPTS) {
-    const usd = cf.facts?.['us-gaap']?.[c]?.units?.USD
+    const units = cf.facts?.['us-gaap']?.[c]?.units
+    const usd = units?.USD ?? units?.shares
     if (!usd) continue
     // Keep only 10-K / 10-Q facts from the last ~3 years to keep the file small.
     facts[c] = usd

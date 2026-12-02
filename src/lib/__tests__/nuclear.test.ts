@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dedupe, latestInstant, snapshot, trailingTwelveMonths, type Fact } from '../nuclear'
+import { dedupe, latestInstant, liquidityHistory, shareGrowth, snapshot, trailingTwelveMonths, type Fact } from '../nuclear'
 
 const f = (start: string | undefined, end: string, val: number, filed = '2026-01-01'): Fact => ({ start, end, val, form: '10-Q', filed })
 
@@ -53,6 +53,16 @@ describe('snapshot', () => {
     expect(s.annualBurn).toBe(100)
     expect(s.runwayMonths).toBe(48)
   })
+  it('counts long-term investments such as Treasuries maturing in over a year', () => {
+    const s = snapshot({
+      CashAndCashEquivalentsAtCarryingValue: [f(undefined, '2026-09-30', 500)],
+      ShortTermInvestments: [f(undefined, '2026-09-30', 400)],
+      LongTermInvestments: [f(undefined, '2026-09-30', 900), f(undefined, '2026-06-30', 50)],
+      NetCashProvidedByUsedInOperatingActivities: [f('2025-01-01', '2025-12-31', -600)],
+    })
+    expect(s.liquidity).toBe(1800)
+    expect(s.runwayMonths).toBe(36)
+  })
   it('reports no runway for a cash-generating company', () => {
     const s = snapshot({
       CashAndCashEquivalentsAtCarryingValue: [f(undefined, '2026-09-30', 300)],
@@ -60,5 +70,28 @@ describe('snapshot', () => {
     })
     expect(s.annualBurn).toBe(-500)
     expect(s.runwayMonths).toBeNull()
+  })
+})
+
+describe('shareGrowth', () => {
+  it('compares the latest quarter with the same quarter a year earlier', () => {
+    const facts = [f('2025-07-01', '2025-09-30', 100), f('2026-04-01', '2026-06-30', 110), f('2026-07-01', '2026-09-30', 125)]
+    expect(shareGrowth(facts)).toBeCloseTo(0.25)
+  })
+  it('ignores year-to-date periods and needs a year-ago quarter', () => {
+    expect(shareGrowth([f('2026-01-01', '2026-09-30', 120), f('2026-07-01', '2026-09-30', 125)])).toBeNull()
+  })
+})
+
+describe('liquidityHistory', () => {
+  it('adds short-term investments on matching dates, oldest first', () => {
+    const h = liquidityHistory({
+      CashAndCashEquivalentsAtCarryingValue: [f(undefined, '2026-06-30', 50), f(undefined, '2026-09-30', 40)],
+      ShortTermInvestments: [f(undefined, '2026-09-30', 10)],
+    })
+    expect(h).toEqual([
+      { end: '2026-06-30', val: 50 },
+      { end: '2026-09-30', val: 50 },
+    ])
   })
 })
