@@ -30,7 +30,7 @@ const NAMES: Record<string, string> = {
   BWXT: 'BWX Technologies',
 }
 
-/** Share counts that move for structural reasons, not new stock sales. Footnoted and left out of the insights. */
+/** Share counts that move for structural reasons, not new stock sales. Left out of the dilution insight. */
 const SHARE_NOTE: Record<string, string> = {
   SMR: 'NuScale reports Class A shares only, so Class B shares converting to Class A show up as growth.',
 }
@@ -39,10 +39,13 @@ const pct = (v: number) => `${v >= 0 ? '+' : ''}${Math.round(v * 100)}%`
 
 export default function NuclearPage() {
   const data = facts as { fetchedAt: string; companies: Record<string, { name: string; cik: string; facts: Facts }> }
-  const rows: PublicRow[] = Object.entries(data.companies).map(([ticker, c]) => ({ ticker, name: NAMES[ticker] ?? c.name, ...snapshot(c.facts) }))
+  // Only companies with complete cash and burn data are shown, so the page never prints a blank.
+  const rows: PublicRow[] = Object.entries(data.companies)
+    .map(([ticker, c]) => ({ ticker, name: NAMES[ticker] ?? c.name, ...snapshot(c.facts) }))
+    .filter((r) => r.liquidity != null && r.annualBurn != null)
 
   const cash = rows.reduce((s, r) => s + (r.liquidity ?? 0), 0)
-  const raised = rows.reduce((s, r) => s + (r.raised12m ?? 0), 0)
+  const burn = rows.reduce((s, r) => s + Math.max(r.annualBurn!, 0), 0)
   const byRunway = rows.filter((r) => r.runwayMonths != null).sort((a, b) => a.runwayMonths! - b.runwayMonths!)
   const shortest = byRunway[0]
   const topRaiser = rows.filter((r) => r.raised12m).sort((a, b) => b.raised12m! - a.raised12m!)[0]
@@ -51,13 +54,13 @@ export default function NuclearPage() {
 
   const stats: [string, string][] = [
     [usdCompact(cash), 'Cash and investments'],
-    [usdCompact(raised), 'Raised from stock, last 12 mo'],
-    [shortest ? `${Math.round(shortest.runwayMonths!)} mo` : 'n/a', shortest ? `Shortest runway (${shortest.ticker})` : 'Shortest runway'],
+    [`${usdCompact(burn)}/yr`, 'Combined burn'],
   ]
+  if (shortest) stats.push([`${Math.round(shortest.runwayMonths!)} mo`, `Shortest runway (${shortest.ticker})`])
 
   const insights: [string, string][] = []
   if (shortest) insights.push([`${Math.round(shortest.runwayMonths!)} months`, `of cash left at ${shortest.name}'s current burn, the shortest in the group.`])
-  if (topRaiser) insights.push([usdCompact(topRaiser.raised12m!), `raised by ${topRaiser.name} from stock sales in 12 months, the most of any company here.`])
+  if (topRaiser) insights.push([usdCompact(topRaiser.raised12m!), `raised by ${topRaiser.name} from stock sales in the last 12 months.`])
   if (topDilution && topDilution.shareGrowthYoY! > 0.05)
     insights.push([pct(topDilution.shareGrowthYoY!), `growth in ${topDilution.name}'s share count in a year. New money comes from new shares.`])
 
@@ -69,7 +72,7 @@ export default function NuclearPage() {
           <br />
           to build the reactors?
         </h1>
-        <p className="max-w-xl text-lg text-(--muted)">Cash, runway and fundraising for public nuclear companies, straight from SEC filings.</p>
+        <p className="max-w-xl text-lg text-(--muted)">Cash, burn and runway for public nuclear companies, straight from SEC filings.</p>
         <dl className="grid grid-cols-3 gap-4 pt-2">
           {stats.map(([v, l]) => (
             <div key={l}>
@@ -102,7 +105,7 @@ export default function NuclearPage() {
 
       <section className="sheet mt-6 p-5 sm:p-8">
         <h2 className="text-xl font-bold">Public companies</h2>
-        <p className="mb-2 text-sm text-(--muted)">Latest filings, {fmtDate(latest)}. Trend line = cash and investments over the last 8 quarters.</p>
+        <p className="mb-2 text-sm text-(--muted)">{latest ? `Latest filings, ${fmtDate(latest)}. ` : ''}Line = cash and investments, last 8 quarters.</p>
         <table className="w-full text-left">
           <thead className="text-sm text-(--muted)">
             <tr className="border-b border-(--line)">
@@ -110,8 +113,6 @@ export default function NuclearPage() {
               <th className="py-2 text-right font-medium">Cash + inv.</th>
               <th className="py-2 text-right font-medium">Burn / yr</th>
               <th className="py-2 text-right font-medium">Runway</th>
-              <th className="hidden py-2 text-right font-medium sm:table-cell">Raised, 12 mo</th>
-              <th className="hidden py-2 text-right font-medium sm:table-cell">Shares, YoY</th>
             </tr>
           </thead>
           <tbody>
@@ -134,34 +135,15 @@ export default function NuclearPage() {
                     <div>{usdM(r.liquidity)}</div>
                     <Sparkline points={r.history.map((h) => h.val)} />
                   </td>
-                  <td className="num py-3 text-right">
-                    {r.annualBurn == null ? <span className="text-(--faint)">n/a</span> : r.annualBurn > 0 ? usdM(r.annualBurn) : <span className="text-(--pass)">Cash +</span>}
-                  </td>
+                  <td className="num py-3 text-right">{r.annualBurn! > 0 ? usdM(r.annualBurn) : <span className="text-(--pass)">Cash +</span>}</td>
                   <td className={`num py-3 text-right font-semibold ${risk ? 'text-(--pen)' : ''}`}>
-                    {r.runwayMonths == null ? <span className="font-normal text-(--faint)">n/a</span> : `${Math.round(r.runwayMonths)} mo`}
-                  </td>
-                  <td className="num hidden py-3 text-right sm:table-cell">{r.raised12m ? usdM(r.raised12m) : <span className="text-(--faint)">—</span>}</td>
-                  <td className="num hidden py-3 text-right sm:table-cell">
-                    {r.shareGrowthYoY == null ? (
-                      <span className="text-(--faint)">n/a</span>
-                    ) : (
-                      <>
-                        {pct(r.shareGrowthYoY)}
-                        {SHARE_NOTE[r.ticker] && <sup className="text-(--muted)">*</sup>}
-                      </>
-                    )}
+                    {r.runwayMonths != null ? `${Math.round(r.runwayMonths)} mo` : <span className="text-(--pass)">Self-funded</span>}
                   </td>
                 </tr>
               )
             })}
           </tbody>
         </table>
-        <div className="mt-3 space-y-1 text-xs text-(--muted)">
-          <p>Raised = cash from selling stock, trailing 12 months. — = none reported as a standard line. Shares = weighted-average basic shares vs. a year ago.</p>
-          {Object.entries(SHARE_NOTE).map(([t, n]) => (
-            <p key={t}>* {n}</p>
-          ))}
-        </div>
       </section>
 
       <section className="sheet mt-6 p-5 sm:p-8">
