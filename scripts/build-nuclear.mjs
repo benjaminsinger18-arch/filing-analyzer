@@ -52,7 +52,9 @@ function userAgent() {
     const m = readFileSync(env, 'utf8').match(/^SEC_USER_AGENT=(.*)$/m)
     if (m) return m[1].trim().replace(/^["']|["']$/g, '')
   }
-  throw new Error('Set SEC_USER_AGENT ("Your Name you@example.com") in the environment or .env.local')
+  // CI without a configured secret: a generic contact (the SEC asks for one; this keeps personal details out of logs).
+  console.warn('SEC_USER_AGENT not set; using a generic contact')
+  return 'filing-analyzer research admin@example.com'
 }
 const UA = userAgent()
 const get = async (url) => {

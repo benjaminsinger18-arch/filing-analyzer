@@ -28,6 +28,24 @@
 - **Compares periods and companies.** Two filings side by side, a five-year trend chart for any ratio, and CSV export.
 - **Shares a view with one link.** The URL always holds the current filing and settings.
 
+## Advanced nuclear tracker
+
+[`/nuclear`](https://filing-analyzer.vercel.app/nuclear) is a live control-room page for the advanced-nuclear industry: who has the cash to build reactors, and what the grid looks like right now. Every source is free.
+
+| Panel | Source | Refresh |
+| --- | --- | --- |
+| US reactor fleet map (output of every reactor today) | NRC daily status via FEMA ArcGIS | hourly |
+| Capacity offline, US nuclear generation | EIA API v2 (free key, `EIA_API_KEY`) | hourly |
+| Uranium spot price | IMF via FRED | hourly |
+| Nuclear share of electricity | Our World in Data (Ember), CC BY | hourly |
+| Headlines | Google News RSS (titles and links only) | hourly |
+| Stock lines, market cap | Yahoo Finance chart endpoint (unofficial) | hourly |
+| Cash, burn, runway, fundraising, dilution, 8-Ks | SEC XBRL company facts and submissions | nightly |
+| Federal contracts and grants | USAspending.gov | nightly |
+| NRC licensing pipeline, private companies | Curated by hand, every row sourced | manual |
+
+The page is cached and regenerated hourly (`'use cache'` + `cacheLife('hours')`). A GitHub Action (`.github/workflows/nuclear-data.yml`) rebuilds the SEC and award data every night with `npm run nuclear:build`, runs the tests, and commits `facts.json` only when it changed. A feed that fails is simply left off the page. The briefing lines are fixed rules over the numbers shown, not AI-written.
+
 ## How it works
 
 ```mermaid
