@@ -1,9 +1,25 @@
 import { Fragment, useState } from 'react'
-import { RUBRIC_TABLES, scoreMetric } from '@/modules/rating'
+import { RUBRIC_TABLES } from '@/modules/rating'
 import type { Metric, ModuleResult, Note } from '@/modules/types'
 import { cn } from '@/lib/utils'
 import { Formula } from './formula'
-import { formatMetric, scoreTone } from './format'
+import { formatMetric, metricParts } from './format'
+
+/** One fixed color per ratio category, so groups read apart at a glance and keep their color everywhere. */
+const CATEGORY_COLORS: Record<string, string> = {
+  Profitability: '#15803d',
+  Liquidity: '#0891b2',
+  'Leverage & solvency': '#b42318',
+  Efficiency: '#7c3aed',
+  Growth: '#2563eb',
+  'Cash-flow quality': '#0e7490',
+  'Quality & distress scores': '#a16207',
+  Valuation: '#db2777',
+  Banking: '#4f46e5',
+  'Market ratios (provider)': '#dc6803',
+  'Industry comparison': '#475467',
+}
+export const categoryColor = (title: string): string => CATEGORY_COLORS[title] ?? '#475467'
 
 export function RatioTable({ metrics }: { metrics: { moduleTitle: string; m: Metric }[] }) {
   const [open, setOpen] = useState<string | null>(null)
@@ -12,18 +28,26 @@ export function RatioTable({ metrics }: { metrics: { moduleTitle: string; m: Met
       <table className="w-full min-w-150 text-left">
         <thead>
           <tr className="border-b border-(--line) text-[11px] text-(--muted)">
-            <th scope="col" className="px-3 py-1.5 font-medium">Module</th>
             <th className="px-3 py-1.5 font-medium">Metric</th>
             <th className="px-3 py-1.5 text-right font-medium">Value</th>
-            <th className="px-3 py-1.5 text-right font-medium">Score</th>
+            <th className="py-1.5 pr-3 font-medium">Unit</th>
             <th className="px-3 py-1.5 font-medium">Formula</th>
           </tr>
         </thead>
         <tbody>
-          {metrics.map(({ moduleTitle, m }) => {
-            const s = scoreMetric(m.id, m.value)
+          {metrics.map(({ moduleTitle, m }, i) => {
+            const color = categoryColor(moduleTitle)
+            const first = i === 0 || metrics[i - 1].moduleTitle !== moduleTitle
             return (
               <Fragment key={m.id}>
+                {first ? (
+                  <tr className="border-b border-(--line)" style={{ background: `${color}14` }}>
+                    <th colSpan={4} scope="colgroup" className="px-3 py-1.5 text-left text-xs font-semibold" style={{ color, boxShadow: `inset 4px 0 0 ${color}` }}>
+                      <span className="mr-2 inline-block size-2 rounded-full align-middle" style={{ background: color }} aria-hidden />
+                      {moduleTitle}
+                    </th>
+                  </tr>
+                ) : null}
                 <tr
                   onClick={() => setOpen(open === m.id ? null : m.id)}
                   onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpen(open === m.id ? null : m.id) } }}
@@ -31,15 +55,14 @@ export function RatioTable({ metrics }: { metrics: { moduleTitle: string; m: Met
                   aria-expanded={open === m.id}
                   className="cursor-pointer border-b border-(--line) hover:bg-(--panel-2)"
                 >
-                  <td className="px-3 py-1.5 text-(--muted)">{moduleTitle}</td>
-                  <td className="px-3 py-1.5 font-medium">{m.label}</td>
-                  <td className={cn('num px-3 py-1.5 text-right', m.value === null && 'text-(--muted)')}>{formatMetric(m)}{m.annualized ? <span className="ml-1 text-[10px] text-(--muted)" title="Scaled up from one quarter; seasonal businesses can swing">ann.</span> : null}</td>
-                  <td className={cn('num px-3 py-1.5 text-right', scoreTone(s))}>{s === null ? '' : Math.round(s)}</td>
+                  <td className="px-3 py-1.5 font-medium" style={{ boxShadow: `inset 4px 0 0 ${color}` }}>{m.label}</td>
+                  <td className={cn('num px-3 py-1.5 text-right', m.value === null && 'text-(--muted)')}>{metricParts(m).num}</td>
+                  <td className="py-1.5 pr-3 text-xs text-(--muted)">{metricParts(m).unit}{m.annualized ? <span className="ml-1 text-[10px]" title="Scaled up from one quarter; seasonal businesses can swing">ann.</span> : null}</td>
                   <td className="px-3 py-1.5 text-xs text-(--muted)"><Formula formula={m.formula} id={m.id} />{m.source === 'provider' ? <span className="ml-2 rounded bg-(--panel-2) px-1.5 py-px text-[10px] text-(--accent)">Finnhub, TTM</span> : null}</td>
                 </tr>
                 {open === m.id ? (
                   <tr className="border-b border-(--line) bg-(--panel-2)">
-                    <td colSpan={5} className="px-3 py-2 text-xs">
+                    <td colSpan={4} className="px-3 py-2 text-xs">
                       <p className="mb-1.5 text-(--fg)"><Formula formula={m.formula} id={m.id} />{m.hint ? <span className="ml-3 text-(--muted)">{m.hint}</span> : null}</p>
                       {m.inputs.length ? (
                         <table className="w-full max-w-2xl">
@@ -66,35 +89,47 @@ export function RatioTable({ metrics }: { metrics: { moduleTitle: string; m: Met
   )
 }
 
+function RubricRows({ rubric }: { rubric: 'industrial' | 'bank' }) {
+  return (
+    <>
+      {Object.entries(RUBRIC_TABLES)
+        .filter(([, t]) => t.rubric === rubric)
+        .map(([id, t]) => (
+          <tr key={id} className="border-b border-(--line)">
+            <td className="py-1.5 font-medium">{t.label}</td>
+            <td className="num py-1.5">{t.tiers.map(([th, sc]) => `${t.lower ? '≤' : '≥'} ${t.pct ? `${(th * 100).toFixed(1).replace(/\.0$/, '')}%` : th} → ${sc}`).join(' · ')}</td>
+            <td className="num py-1.5">{t.floor}</td>
+          </tr>
+        ))}
+    </>
+  )
+}
+
 export function RubricTable() {
   return (
     <div className="flex flex-col gap-3 p-3 text-xs">
       <p className="text-(--muted)">
-        Metrics map to 0-100 through these tiers; categories average their metrics; the composite averages categories. 75+ Strong, 60+ Solid, 45+ Mixed, else Weak.
-        Altman Z&apos;&apos;: 100 above 2.6, 55 to 1.1, else 10. Liabilities/assets: 100 up to 40%, 75 to 60%, 50 to 80%, else 25.
+        Each metric maps to 0-100 through these tiers; a category averages its metrics; the composite averages the categories. 75+ Strong, 60+ Solid, 45+ Mixed, else Weak.
+        Banks use their own rubric, because a bank&apos;s balance sheet is mostly deposits and debt by design and its operating cash flow swings with lending.
+        Both rubrics add <b>Vs. industry</b>: each business ratio compared with the selected industry&apos;s average scores 100 if favorable, 65 on par, 25 unfavorable (valuation multiples are left out). Changing the industry changes this category and the composite.
       </p>
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-120 text-left">
-          <thead>
-            <tr className="border-b border-(--line) text-[11px] text-(--muted)">
-              <th className="py-1.5 font-medium">Metric</th>
-              <th className="py-1.5 font-medium">Tiers (at least threshold gives score)</th>
-              <th className="py-1.5 font-medium">Otherwise</th>
-            </tr>
-          </thead>
-          <tbody>
-            {Object.entries(RUBRIC_TABLES)
-              .filter(([id]) => id !== 'liabilities-assets')
-              .map(([id, t]) => (
-                <tr key={id} className="border-b border-(--line)">
-                  <td className="py-1.5 font-medium">{t.label}</td>
-                  <td className="num py-1.5">{t.tiers.map(([min, s]) => `≥ ${t.pct ? `${(min * 100).toFixed(0)}%` : min} → ${s}`).join(' · ')}</td>
-                  <td className="num py-1.5">{t.floor}</td>
-                </tr>
-              ))}
-          </tbody>
-        </table>
-      </div>
+      {(['industrial', 'bank'] as const).map((r) => (
+        <div key={r} className="overflow-x-auto">
+          <p className="mb-1 font-semibold">{r === 'industrial' ? 'Companies' : 'Banks'}</p>
+          <table className="w-full min-w-120 text-left">
+            <thead>
+              <tr className="border-b border-(--line) text-[11px] text-(--muted)">
+                <th className="py-1.5 font-medium">Metric</th>
+                <th className="py-1.5 font-medium">Tiers (first match gives the score)</th>
+                <th className="py-1.5 font-medium">Otherwise</th>
+              </tr>
+            </thead>
+            <tbody>
+              <RubricRows rubric={r} />
+            </tbody>
+          </table>
+        </div>
+      ))}
     </div>
   )
 }

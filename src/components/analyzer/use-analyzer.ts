@@ -367,7 +367,8 @@ export function useAnalyzer() {
     : []
   const book = allMetrics.filter(({ m }) => m.value !== null)
   const ratingOf = (f: Financials) => {
-    const r = histResults.get(f)?.rating?.rating
+    // The loaded filing shows the same score as the rating panel (with its industry and market data).
+    const r = (f === fin ? results : histResults.get(f))?.rating?.rating
     return r?.composite == null ? null : Math.round(r.composite)
   }
   const compared = compareKeys.map((k) => history.find((h) => keyOf(h) === k)).filter((h): h is Financials => !!h)

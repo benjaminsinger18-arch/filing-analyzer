@@ -1,8 +1,8 @@
-import { scoreMetric } from '@/modules/rating'
+import { Fragment } from 'react'
 import { GOOD_DIRECTION, INDUSTRY_ROW_FOR } from '@/modules/prior'
 import type { Metric, ModuleResult } from '@/modules/types'
 import { cn } from '@/lib/utils'
-import { formatMetric, scoreTone } from './format'
+import { formatMetric } from './format'
 import { GLOSSARY } from './glossary'
 import { Panel } from './ui'
 import { readTone } from './tables'
@@ -36,6 +36,16 @@ export function deltaTone(id: string, diff: number): string {
   return (diff > 0) === (good === 'higher') ? 'text-(--up)' : 'text-(--down)'
 }
 
+/** The ratio book groups rows by unit so one column never mixes percentages, multiples and dollars. */
+const UNIT_GROUPS: { unit: Metric['unit']; label: string }[] = [
+  { unit: '%', label: 'Percentages' },
+  { unit: 'pts', label: 'Points' },
+  { unit: 'x', label: 'Multiples (×)' },
+  { unit: 'days', label: 'Days' },
+  { unit: 'usd', label: 'Dollar amounts' },
+  { unit: 'score', label: 'Scores' },
+]
+
 export function RatioBook({ rows, prior, industry }: { rows: { m: Metric }[]; prior: Record<string, number>; industry?: ModuleResult }) {
   return (
     <Panel id="ratios" title="Ratio book" className="min-h-60 flex-1">
@@ -45,22 +55,32 @@ export function RatioBook({ rows, prior, industry }: { rows: { m: Metric }[]; pr
       <div className="min-h-0 overflow-y-auto">
         <table className="w-full text-left">
           <tbody>
-            {rows.map(({ m }) => {
-              const s = scoreMetric(m.id, m.value)
-              const d = deltaLabel(m, prior[m.id])
-              const ind = industry?.metrics.find((x) => x.id === INDUSTRY_ROW_FOR[m.id])?.compare
-              const dot = ind && ind.flag !== 'n/a' ? readTone[ind.read] : null
+            {UNIT_GROUPS.map(({ unit, label }) => {
+              const group = rows.filter(({ m }) => m.unit === unit)
+              if (!group.length) return null
               return (
-                <tr key={m.id} className="border-b border-(--line)">
-                  <td className="px-3 py-1.5">
-                    <span className={cn('text-xs', GLOSSARY[m.id] && 'cursor-help underline decoration-(--line) decoration-dotted underline-offset-2')} title={tip(m)}>{m.label}</span>
-                    {dot ? <span className={cn('ml-1.5 text-[10px]', dot)} title={`${ind!.read} vs. industry`}>{ind!.read === 'Favorable' ? '●' : ind!.read === 'Unfavorable' ? '○' : '◐'}<span className="sr-only"> {ind!.read} vs. industry</span></span> : null}
-                  </td>
-                  <td className="px-3 py-1.5 text-right">
-                    <span className={cn('num block text-xs', scoreTone(s))}>{formatMetric(m)}</span>
-                    {d ? <span className={cn('num block text-[10px]', deltaTone(m.id, d.diff))} title="Change vs. one year earlier">{d.diff > 0 ? '▲' : '▼'} {d.text.replace(/^[+-]/, '')}</span> : null}
-                  </td>
-                </tr>
+                <Fragment key={unit}>
+                  <tr className="border-b border-(--line) bg-(--panel-2)">
+                    <th colSpan={2} scope="colgroup" className="px-3 py-1 text-left text-[10px] font-semibold tracking-wide text-(--muted) uppercase">{label}</th>
+                  </tr>
+                {group.map(({ m }) => {
+                  const d = deltaLabel(m, prior[m.id])
+                  const ind = industry?.metrics.find((x) => x.id === INDUSTRY_ROW_FOR[m.id])?.compare
+                  const dot = ind && ind.flag !== 'n/a' ? readTone[ind.read] : null
+                  return (
+                    <tr key={m.id} className="border-b border-(--line)">
+                      <td className="px-3 py-1.5">
+                        <span className={cn('text-xs', GLOSSARY[m.id] && 'cursor-help underline decoration-(--line) decoration-dotted underline-offset-2')} title={tip(m)}>{m.label}</span>
+                        {dot ? <span className={cn('ml-1.5 text-[10px]', dot)} title={`${ind!.read} vs. industry`}>{ind!.read === 'Favorable' ? '●' : ind!.read === 'Unfavorable' ? '○' : '◐'}<span className="sr-only"> {ind!.read} vs. industry</span></span> : null}
+                      </td>
+                      <td className="px-3 py-1.5 text-right">
+                        <span className="num block text-xs">{formatMetric(m)}</span>
+                        {d ? <span className={cn('num block text-[10px]', deltaTone(m.id, d.diff))} title="Change vs. one year earlier">{d.diff > 0 ? '▲' : '▼'} {d.text.replace(/^[+-]/, '')}</span> : null}
+                      </td>
+                    </tr>
+                  )
+                })}
+                </Fragment>
               )
             })}
           </tbody>

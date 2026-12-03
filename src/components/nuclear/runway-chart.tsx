@@ -5,7 +5,7 @@ import { RISK_MONTHS, usdM, type PublicRow } from './types'
 
 const CAP = 120
 
-type Datum = { ticker: string; name: string; months: number; shown: number; label: string; liquidity: number | null; burn: number | null }
+type Datum = { ticker: string; name: string; months: number; shown: number; label: string; liquidity: number | null; burn: number | null; estimated: boolean }
 
 function Tip({ active, payload }: { active?: boolean; payload?: { payload: Datum }[] }) {
   const d = payload?.[0]?.payload
@@ -15,7 +15,7 @@ function Tip({ active, payload }: { active?: boolean; payload?: { payload: Datum
       <div className="font-semibold">{d.name}</div>
       <div className="num">{Math.round(d.months)} months of runway</div>
       <div className="num text-(--muted)">
-        {usdM(d.liquidity)} cash · {usdM(d.burn)}/yr burn
+        {usdM(d.liquidity)} cash · {usdM(d.burn)}/yr burn{d.estimated ? ' (annualized)' : ''}
       </div>
     </div>
   )
@@ -36,6 +36,7 @@ export function RunwayChart({ rows }: { rows: PublicRow[] }) {
         label: m > CAP ? `${CAP}+ mo` : `${Math.round(m)} mo`,
         liquidity: r.liquidity,
         burn: r.annualBurn,
+        estimated: r.burnMethod === 'annualized',
       }
     })
 
