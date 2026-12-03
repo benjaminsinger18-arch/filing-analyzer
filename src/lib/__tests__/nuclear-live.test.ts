@@ -7,7 +7,12 @@ describe('parseFema', () => {
   const t = Date.parse('2026-12-03T12:00:00Z')
   const fema = {
     features: [
-      { attributes: { reactor_name: 'Byron 2', power_plant: 'Byron', state: 'IL', power: 97, report_date: t, latitude: 42.07, longitude: -89.28 } },
+      {
+        attributes: {
+          reactor_name: 'Byron 2', power_plant: 'Byron', state: 'IL', power: 97, report_date: t, latitude: 42.07, longitude: -89.28,
+          location: '17 miles SW of Rockford,\u00a0\u00a0IL', owner_operator: 'Constellation', reactor_type: 'PWR', mwe: 1136, nrc_site_url: 'https://www.nrc.gov/info-finder/reactors/byro2.html',
+        },
+      },
       { attributes: { reactor_name: 'Catawba 1', power_plant: 'Catawba', state: 'SC', power: 100, report_date: t, latitude: 35.05, longitude: -81.07 } },
       { attributes: { reactor_name: 'Palisades', power_plant: 'Palisades', state: 'MI', power: 0, report_date: t, latitude: 42.32, longitude: -86.31 } },
       { attributes: { reactor_name: 'No coords', power: 100, report_date: t } },
@@ -20,6 +25,11 @@ describe('parseFema', () => {
     expect(f.avgPower).toBeCloseTo(197 / 3)
     expect(f.atFull).toBe(1)
     expect(f.offline).toBe(1)
+  })
+  it('cleans the location text and keeps only NRC links', () => {
+    const r = parseFema(fema)!.reactors[0]
+    expect(r).toMatchObject({ location: '17 miles SW of Rockford, IL', operator: 'Constellation', type: 'PWR', mwe: 1136, nrcUrl: 'https://www.nrc.gov/info-finder/reactors/byro2.html' })
+    expect(parseFema(fema)!.reactors[1].nrcUrl).toBeNull()
   })
   it('returns null for errors and empty input', () => {
     expect(parseFema({ error: { code: 400 } })).toBeNull()

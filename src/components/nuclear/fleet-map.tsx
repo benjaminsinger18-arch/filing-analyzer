@@ -1,10 +1,15 @@
 'use client'
 
 import { useMemo, useState } from 'react'
+import { MapPin } from 'lucide-react'
 import type { FleetGeometry, MapDot } from '@/lib/us-map'
 import { MAP_H, MAP_W } from '@/lib/us-map'
 
-/** Status is carried by shape and label as well as color: full = solid dot, reduced = ring + dot, offline = hollow ring with a cross. */
+/**
+ * Status by fill as well as color, every marker the same size (mapcn-style dots, dataviz mark specs):
+ * full = solid green, reduced = solid amber, offline = hollow red ring. Each dot wears a 2px ring in the
+ * map's surface color so neighbors stay separate. No glow: the map is quiet until you point at a site.
+ */
 export type Status = 'full' | 'reduced' | 'offline'
 export const statusOf = (power: number): Status => (power >= 100 ? 'full' : power > 0 ? 'reduced' : 'offline')
 const STATUS: Record<Status, { label: string; color: string }> = {
@@ -12,106 +17,134 @@ const STATUS: Record<Status, { label: string; color: string }> = {
   reduced: { label: 'Reduced power', color: 'var(--warn)' },
   offline: { label: 'Offline', color: 'var(--crit)' },
 }
+const ORDER: Status[] = ['full', 'reduced', 'offline']
 
-/** Several units share a site; one marker per site keeps the map readable, sized by unit count. */
-type Site = { key: string; x: number; y: number; units: MapDot[]; status: Status }
+const R = 5 // 10px dot, every site
+const SURFACE = '#0b2029'
+
+/** One marker per plant (its units share a site). Status shows the plant's weakest unit. */
+type Site = { key: string; plant: string; x: number; y: number; units: MapDot[]; status: Status }
 
 function sitesOf(dots: MapDot[]): Site[] {
   const by = new Map<string, MapDot[]>()
-  for (const d of dots) {
-    const k = `${Math.round(d.x / 6)}:${Math.round(d.y / 6)}`
-    by.set(k, [...(by.get(k) ?? []), d])
-  }
-  return [...by].map(([key, units]) => {
-    const worst = units.some((u) => u.power === 0) ? 'offline' : units.some((u) => u.power < 100) ? 'reduced' : 'full'
-    return { key, units, status: worst, x: units.reduce((s, u) => s + u.x, 0) / units.length, y: units.reduce((s, u) => s + u.y, 0) / units.length }
-  })
+  for (const d of dots) by.set(d.plant || d.name, [...(by.get(d.plant || d.name) ?? []), d])
+  return [...by].map(([plant, units]) => ({
+    key: plant,
+    plant,
+    units,
+    status: units.some((u) => u.power === 0) ? 'offline' : units.some((u) => u.power < 100) ? 'reduced' : 'full',
+    x: units.reduce((s, u) => s + u.x, 0) / units.length,
+    y: units.reduce((s, u) => s + u.y, 0) / units.length,
+  }))
 }
 
-function Marker({ s }: { s: Site }) {
-  const r = 4 + Math.min(s.units.length, 4) * 1.2
-  const c = STATUS[s.status].color
-  if (s.status === 'offline') {
-    return (
-      <g>
-        <circle cx={s.x} cy={s.y} r={r} fill="var(--card-solid)" stroke={c} strokeWidth={2} />
-        <path d={`M${s.x - r / 2} ${s.y - r / 2}L${s.x + r / 2} ${s.y + r / 2}M${s.x + r / 2} ${s.y - r / 2}L${s.x - r / 2} ${s.y + r / 2}`} stroke={c} strokeWidth={1.6} />
-      </g>
-    )
-  }
+function Dot({ x, y, status, r = R }: { x: number; y: number; status: Status; r?: number }) {
+  const c = STATUS[status].color
+  return status === 'offline' ? (
+    <circle cx={x} cy={y} r={r - 1} fill={SURFACE} stroke={c} strokeWidth={2.5} />
+  ) : (
+    <circle cx={x} cy={y} r={r} fill={c} stroke={SURFACE} strokeWidth={2} paintOrder="stroke" />
+  )
+}
+
+function Card({ s }: { s: Site }) {
+  const u0 = s.units[0]
+  const mw = s.units.reduce((t, u) => t + (u.mwe ?? 0), 0)
   return (
-    <g>
-      <circle className="halo" cx={s.x} cy={s.y} r={r} fill={c} opacity={0.5} />
-      {s.status === 'reduced' && <circle cx={s.x} cy={s.y} r={r + 2.5} fill="none" stroke={c} strokeWidth={1.5} />}
-      <circle cx={s.x} cy={s.y} r={r} fill={c} stroke="var(--bg)" strokeWidth={1.5} />
-    </g>
+    <div className="tip w-72 p-3">
+      <div className="flex items-start gap-2">
+        <MapPin className="mt-0.5 size-4 shrink-0 text-(--accent)" aria-hidden />
+        <div className="min-w-0">
+          <div className="font-semibold leading-tight">{s.plant.replace(/ Nuclear (Power Plant|NPP|Generating Station)$/i, '')}</div>
+          <div className="text-xs text-(--muted)">{u0.location || u0.state}</div>
+        </div>
+      </div>
+      {(u0.operator || mw > 0) && (
+        <div className="mt-2 flex justify-between gap-3 border-t border-(--line) pt-2 text-xs text-(--faint)">
+          <span className="truncate">{u0.operator}</span>
+          {mw > 0 && <span className="num shrink-0">{Math.round(mw).toLocaleString('en-US')} MWe</span>}
+        </div>
+      )}
+      <ul className="mt-2 space-y-1">
+        {s.units.map((u) => {
+          const st = statusOf(u.power)
+          return (
+            <li key={u.name} className="flex items-center justify-between gap-3 text-xs">
+              <span className="truncate">
+                {u.name}
+                {u.type && <span className="ml-1 text-(--faint)">{u.type}</span>}
+              </span>
+              <span className="flex shrink-0 items-center gap-1.5">
+                <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden>
+                  <Dot x={5} y={5} status={st} r={4} />
+                </svg>
+                <span className="num text-(--ink)">{u.power}%</span>
+              </span>
+            </li>
+          )
+        })}
+      </ul>
+    </div>
   )
 }
 
 export function FleetMap({ geo }: { geo: FleetGeometry }) {
-  const sites = useMemo(() => sitesOf(geo.dots), [geo.dots])
+  const sites = useMemo(
+    () => sitesOf(geo.dots).sort((a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status)), // problems draw on top
+    [geo.dots],
+  )
   const [active, setActive] = useState<Site | null>(null)
 
   return (
     <div className="relative">
-      <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} className="block h-auto w-full" role="img" aria-label={`Map of ${geo.dots.length} US power reactors by current output`}>
-        <defs>
-          <linearGradient id="nk-land" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="rgba(56,214,255,0.10)" />
-            <stop offset="1" stopColor="rgba(74,222,128,0.05)" />
-          </linearGradient>
-        </defs>
-        <path d={geo.nation} fill="url(#nk-land)" stroke="rgba(56,214,255,0.35)" strokeWidth={1} />
-        <path d={geo.borders} fill="none" stroke="rgba(148,214,235,0.14)" strokeWidth={0.7} />
-        {/* Offline and reduced sites draw last so they sit on top. */}
-        {[...sites]
-          .sort((a, b) => ['full', 'reduced', 'offline'].indexOf(a.status) - ['full', 'reduced', 'offline'].indexOf(b.status))
-          .map((s) => (
+      <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} className="block h-auto w-full" role="img" aria-label={`Map of ${sites.length} US nuclear plants by current output`}>
+        <path d={geo.nation} fill="rgba(56,214,255,0.06)" stroke="rgba(56,214,255,0.32)" strokeWidth={1} />
+        <path d={geo.borders} fill="none" stroke="rgba(148,214,235,0.13)" strokeWidth={0.7} />
+        {sites.map((s) => {
+          const on = active?.key === s.key
+          return (
             <g
               key={s.key}
               tabIndex={0}
               role="button"
-              aria-label={`${s.units[0].plant}, ${s.units[0].state}: ${s.units.map((u) => `${u.name} ${u.power}%`).join(', ')}`}
+              aria-label={`${s.plant}, ${s.units[0].location || s.units[0].state}: ${s.units.map((u) => `${u.name} ${u.power}%`).join(', ')}`}
               onMouseEnter={() => setActive(s)}
               onMouseLeave={() => setActive(null)}
               onFocus={() => setActive(s)}
               onBlur={() => setActive(null)}
               className="cursor-pointer outline-none"
+              style={{ opacity: active && !on ? 0.45 : 1, transition: 'opacity 120ms' }}
             >
-              {/* Hit target larger than the mark. */}
-              <circle cx={s.x} cy={s.y} r={14} fill="transparent" />
-              <Marker s={s} />
+              {/* 24px hit target, bigger than the mark. */}
+              <circle cx={s.x} cy={s.y} r={12} fill="transparent" />
+              {on && <circle cx={s.x} cy={s.y} r={R + 5} fill="none" stroke="var(--ink)" strokeOpacity={0.7} strokeWidth={1.5} />}
+              <Dot x={s.x} y={s.y} status={s.status} />
             </g>
-          ))}
+          )
+        })}
       </svg>
       {active && (
         <div
-          className="tip pointer-events-none absolute z-10 w-56"
-          style={{ left: `${(active.x / MAP_W) * 100}%`, top: `${(active.y / MAP_H) * 100}%`, transform: `translate(${active.x > MAP_W * 0.7 ? '-105%' : '12px'}, -50%)` }}
+          className="pointer-events-none absolute z-10"
+          style={{
+            left: `${(active.x / MAP_W) * 100}%`,
+            top: `${(active.y / MAP_H) * 100}%`,
+            transform: `translate(${active.x > MAP_W * 0.62 ? 'calc(-100% - 14px)' : '14px'}, ${active.y > MAP_H * 0.6 ? 'calc(-100% + 10px)' : '-10px'})`,
+          }}
         >
-          <div className="font-semibold">{active.units[0].plant}</div>
-          <div className="text-xs text-(--muted)">{active.units[0].state}</div>
-          <ul className="mt-1 space-y-0.5">
-            {active.units.map((u) => (
-              <li key={u.name} className="flex justify-between gap-3 text-xs">
-                <span>{u.name}</span>
-                <span className="num" style={{ color: STATUS[statusOf(u.power)].color }}>
-                  {u.power}% <span className="text-(--muted)">{STATUS[statusOf(u.power)].label.toLowerCase()}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
+          <Card s={active} />
         </div>
       )}
       <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-(--muted)" aria-label="Legend">
-        {(Object.keys(STATUS) as Status[]).map((k) => (
+        {ORDER.map((k) => (
           <li key={k} className="flex items-center gap-1.5">
-            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden>
-              <Marker s={{ key: k, x: 8, y: 8, units: [geo.dots[0]], status: k }} />
+            <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden>
+              <Dot x={6} y={6} status={k} />
             </svg>
             {STATUS[k].label}
           </li>
         ))}
+        <li className="text-(--faint)">One dot per plant; status shows its weakest reactor.</li>
       </ul>
     </div>
   )

@@ -214,23 +214,6 @@
   }
 }
 
-/* Map reactor halos pulse; offline units do not. */
-.nk .halo {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: nk-halo 3.2s ease-out infinite;
-}
-@keyframes nk-halo {
-  0% {
-    transform: scale(1);
-    opacity: 0.55;
-  }
-  100% {
-    transform: scale(2.6);
-    opacity: 0;
-  }
-}
-
 /* Briefing lines reveal one after another. */
 .nk .reveal {
   opacity: 0;
@@ -255,7 +238,6 @@
 @media (prefers-reduced-motion: reduce) {
   .nk .core,
   .nk .live,
-  .nk .halo,
   .nk .reveal,
   .nk .chev svg {
     animation: none;
@@ -263,8 +245,5 @@
   }
   .nk .reveal {
     opacity: 1;
-  }
-  .nk .halo {
-    opacity: 0;
   }
 }

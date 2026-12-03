@@ -32,11 +32,26 @@ async function getJson(url: string, init?: RequestInit): Promise<unknown> {
 
 /* ---------------------------------- US reactor fleet (FEMA / NRC daily status) ---------------------------------- */
 
-export type Reactor = { name: string; plant: string; state: string; lat: number; lon: number; power: number }
+export type Reactor = {
+  name: string
+  plant: string
+  state: string
+  lat: number
+  lon: number
+  power: number
+  /** NRC description, e.g. "12 miles WSW of San Luis Obispo, CA". */
+  location: string
+  operator: string
+  /** Reactor design, e.g. "PWR" or "BWR". */
+  type: string
+  /** Rated electrical output, megawatts. */
+  mwe: number | null
+  nrcUrl: string | null
+}
 export type Fleet = { reactors: Reactor[]; asOf: string; avgPower: number; atFull: number; offline: number }
 
 const FEMA_URL =
-  'https://gis.fema.gov/arcgis/rest/services/Partner/Nuclear_Plant_Power_Reactor_Status/FeatureServer/0/query?where=1%3D1&outFields=reactor_name,power_plant,state,power,report_date,latitude,longitude&returnGeometry=false&f=json'
+  'https://gis.fema.gov/arcgis/rest/services/Partner/Nuclear_Plant_Power_Reactor_Status/FeatureServer/0/query?where=1%3D1&outFields=reactor_name,power_plant,state,power,report_date,latitude,longitude,location,owner_operator,reactor_type,mwe,nrc_site_url&returnGeometry=false&f=json'
 
 export function parseFema(json: unknown): Fleet | null {
   const features = (json as { features?: { attributes?: Record<string, unknown> }[] })?.features
@@ -50,7 +65,22 @@ export function parseFema(json: unknown): Fleet | null {
     const lon = a.longitude
     if (typeof power !== 'number' || typeof lat !== 'number' || typeof lon !== 'number') continue
     if (typeof a.report_date === 'number') latest = Math.max(latest, a.report_date)
-    reactors.push({ name: String(a.reactor_name ?? ''), plant: String(a.power_plant ?? ''), state: String(a.state ?? ''), lat, lon, power })
+    const text = (v: unknown) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').replace(/ ,/g, ',').trim() : '')
+    const url = text(a.nrc_site_url)
+    reactors.push({
+      name: text(a.reactor_name),
+      plant: text(a.power_plant),
+      state: text(a.state),
+      lat,
+      lon,
+      power,
+      location: text(a.location),
+      operator: text(a.owner_operator),
+      type: text(a.reactor_type),
+      mwe: typeof a.mwe === 'number' && a.mwe > 0 ? a.mwe : null,
+      // Only link to the NRC's own site.
+      nrcUrl: /^https:\/\/(www\.)?nrc\.gov\//.test(url) ? url : null,
+    })
   }
   if (!reactors.length || !latest) return null
   return {

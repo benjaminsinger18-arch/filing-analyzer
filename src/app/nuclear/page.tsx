@@ -198,12 +198,15 @@ export default async function NuclearPage() {
                 </summary>
                 <ul className="mt-2 grid gap-x-6 gap-y-1 sm:grid-cols-2">
                   {derated.map((r) => (
-                    <li key={r.name} className="flex justify-between border-b border-(--line) py-1">
-                      <span>
-                        {r.name} <span className="text-(--faint)">{r.state}</span>
+                    <li key={r.name} className="flex items-center justify-between gap-3 border-b border-(--line) py-1.5">
+                      <span className="min-w-0">
+                        <span className="block truncate">{r.name}</span>
+                        <span className="block truncate text-xs text-(--faint)">{r.location || r.state}</span>
                       </span>
-                      <span className="num" style={{ color: r.power === 0 ? 'var(--pen)' : 'var(--warn)' }}>
-                        {r.power}%
+                      <span className="flex shrink-0 items-center gap-1.5">
+                        <span className="size-2.5 rounded-full" style={r.power === 0 ? { border: '2px solid var(--crit)' } : { background: 'var(--warn)' }} aria-hidden />
+                        <span className="num">{r.power}%</span>
+                        <span className="text-xs text-(--faint)">{r.power === 0 ? 'offline' : 'reduced'}</span>
                       </span>
                     </li>
                   ))}
