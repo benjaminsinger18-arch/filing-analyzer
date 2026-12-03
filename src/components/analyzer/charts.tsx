@@ -1,4 +1,7 @@
-import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Bar, BarChart, CartesianGrid, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+
+/** Bar labels: one decimal, so two labels fit side by side over a pair of bars. */
+const shortUsd = (v: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', notation: 'compact', maximumFractionDigits: 1 }).format(v)
 import { LINE_ITEM_LABELS, type Financials, type Items, type LineItem } from '@/lib/financials'
 import { cn } from '@/lib/utils'
 import { compactUsd } from './format'
@@ -42,7 +45,7 @@ export function FundamentalsChart({ fin, tab }: { fin: Financials; tab: ChartTab
   return (
     <div className="h-96 shrink-0 px-2 pb-2">
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={rows} margin={{ top: 12, right: 12, bottom: 0, left: 4 }} barGap={3}>
+        <BarChart data={rows} margin={{ top: 24, right: 12, bottom: 0, left: 4 }} barGap={6}>
           <CartesianGrid vertical={false} stroke="var(--line)" />
           <XAxis dataKey="name" tick={{ fontSize: 11, fill: 'var(--muted)' }} tickLine={false} axisLine={false} />
           <YAxis tick={{ fontSize: 11, fill: 'var(--muted)' }} tickLine={false} axisLine={false} tickFormatter={(v) => compactUsd(v).replace('.00', '')} width={64} />
@@ -64,8 +67,12 @@ export function FundamentalsChart({ fin, tab }: { fin: Financials; tab: ChartTab
               )
             }}
           />
-          <Bar dataKey="prior" fill="var(--line)" radius={[4, 4, 0, 0]} maxBarSize={36} />
-          <Bar dataKey="cur" radius={[4, 4, 0, 0]} maxBarSize={36}>
+          {/* Fixed bar width (not maxBarSize) keeps each prior/current pair side by side and centered in its category on wide screens. */}
+          <Bar dataKey="prior" fill="var(--line)" radius={[4, 4, 0, 0]} barSize={44}>
+            <LabelList dataKey="prior" position="top" offset={6} formatter={(v: unknown) => (typeof v === 'number' && v !== 0 ? shortUsd(v) : '')} style={{ fontSize: 11, fill: 'var(--muted)' }} className="num" />
+          </Bar>
+          <Bar dataKey="cur" radius={[4, 4, 0, 0]} barSize={44}>
+            <LabelList dataKey="cur" position="top" offset={6} formatter={(v: unknown) => (typeof v === 'number' && v !== 0 ? shortUsd(v) : '')} style={{ fontSize: 11, fill: 'var(--fg)' }} className="num" />
             {rows.map((r) => (
               <Cell key={r.name} fill={changeColor(r.item, r.cur, r.prior)} />
             ))}

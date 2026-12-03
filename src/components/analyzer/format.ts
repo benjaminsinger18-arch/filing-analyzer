@@ -13,6 +13,25 @@ export function formatMetric(m: Metric): string {
   }
 }
 
+/** A metric split into its number and its unit, so tables can align numbers and show the unit in its own column. */
+export function metricParts(m: Metric): { num: string; unit: string } {
+  if (m.value === null) return { num: 'n/a', unit: '' }
+  const v = m.value
+  switch (m.unit) {
+    case '%': return { num: (v * 100).toFixed(1), unit: '%' }
+    case 'pts': return { num: v.toFixed(1), unit: 'pts' }
+    case 'x': return { num: v.toFixed(2), unit: '×' }
+    case 'days': return { num: String(Math.round(v)), unit: 'days' }
+    case 'usd': {
+      const c = compactUsd(v)
+      const hit = c.match(/^(-?)\$([\d.,]+)([KMBT]?)$/)
+      return hit ? { num: `${hit[1]}${hit[2]}`, unit: `$${hit[3]}` } : { num: c, unit: '' }
+    }
+    case 'score': return m.id === 'piotroski' ? { num: String(v), unit: 'of 9' } : { num: v.toFixed(2), unit: 'score' }
+    default: return { num: String(v), unit: '' }
+  }
+}
+
 export const compactUsd = (v: number) =>
   new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', notation: 'compact', maximumFractionDigits: 2 }).format(v)
 

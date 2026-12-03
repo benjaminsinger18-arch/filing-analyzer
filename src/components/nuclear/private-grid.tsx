@@ -22,7 +22,7 @@ export function PrivateGrid({ companies }: { companies: PrivateCompany[] }) {
           </button>
         ))}
       </div>
-      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+      <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
         {shown.map((c) => (
           <article key={c.name} className="card flex flex-col p-4">
             <div className="flex items-center gap-3">

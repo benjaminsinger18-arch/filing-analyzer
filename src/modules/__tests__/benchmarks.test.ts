@@ -7,7 +7,9 @@ import { parseIxbrl } from '@/lib/ixbrl/parse'
 import type { IndustryBenchmark, MarketData } from '@/lib/financials'
 import { mapFinnhubMetrics } from '@/lib/market'
 import { compare } from '../industry'
+import { computeRating } from '../rating'
 import { runModules } from '../registry'
+import type { Metric, ModuleResult } from '../types'
 
 const fin = () => normalize(parseIxbrl(buildFixture()))
 const industry: IndustryBenchmark = {
@@ -101,7 +103,7 @@ describe('industry module', () => {
     for (const id of ['profitability', 'liquidity', 'leverage', 'efficiency', 'growth', 'cashflow', 'scores', 'valuation', 'industry', 'market', 'rating', 'notes']) {
       expect(r[id], id).toBeDefined()
     }
-    expect(r.rating.rating?.used).toBe(5)
+    expect(r.rating.rating?.used).toBe(6) // five rubric categories + vs. industry
     expect(metricOf(r, 'ind-operating-margin').value).toBeCloseTo(0.2)
   })
 })
@@ -166,5 +168,39 @@ describe('bundled Damodaran data', () => {
     for (const k of ['grossMargin', 'operatingMargin', 'netMargin', 'roe', 'bookDebtToCapital', 'pe', 'pb', 'evEbitda', 'evSales']) {
       expect(typeof row[k], k).toBe('number')
     }
+  })
+})
+
+describe('rating', () => {
+  it('changes when a different industry is picked', () => {
+    const strong = runModules({ ...fin(), industry })
+    const weakPeers: IndustryBenchmark = { ...industry, values: { ...industry.values, grossMargin: 0.01, operatingMargin: 0.01, netMargin: 0.01, roe: 0.01, bookDebtToCapital: 0.9, interestCoverage: 1, debtToEbitda: 20 } }
+    const vsWeak = runModules({ ...fin(), industry: weakPeers })
+    const cat = (r: ReturnType<typeof runModules>) => r.rating.rating!.categories.find((c) => c.id === 'industry')!.score
+    expect(cat(vsWeak)).not.toBe(cat(strong))
+    expect(vsWeak.rating.rating!.composite).not.toBe(strong.rating.rating!.composite)
+  })
+  it('leaves vs. industry unscored without an industry', () => {
+    const r = runModules(fin())
+    expect(r.rating.rating!.categories.find((c) => c.id === 'industry')!.score).toBeNull()
+  })
+
+  // Figures from JPMorgan's FY2025 10-K as the app computes them.
+  const mk = (id: string, value: number, unit: Metric['unit'] = '%'): Metric => ({ id, label: id, unit, value, formula: '', inputs: [] })
+  const jpm: Record<string, ModuleResult> = {
+    x: {
+      id: 'x', title: 'x', notes: [], metrics: [
+        mk('roa', 0.013), mk('roe', 0.157), mk('efficiency', 0.524), mk('equity-assets', 0.082), mk('provision-rev', 0.078),
+        mk('rev-growth', 0.028), mk('ni-growth', -0.024), mk('liabilities-assets', 0.918), mk('ocf-ni', -2.59, 'x'), mk('piotroski', 2, 'score'),
+      ],
+    },
+  }
+  it('scores a large, healthy bank as healthy with the bank rubric', () => {
+    const r = computeRating(jpm, { bank: true })
+    expect(r.composite!).toBeGreaterThanOrEqual(70)
+    expect(r.categories.map((c) => c.id)).toEqual(['profitability', 'efficiency', 'capital', 'credit', 'growth', 'industry'])
+  })
+  it('would misread the same bank under the industrial rubric (why banks get their own)', () => {
+    expect(computeRating(jpm).composite!).toBeLessThan(45)
   })
 })

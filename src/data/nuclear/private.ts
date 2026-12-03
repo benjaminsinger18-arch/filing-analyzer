@@ -1,6 +1,6 @@
 /**
  * Private advanced-nuclear companies on the /nuclear page. Curated by hand: every stat has a source link,
- * and anything not confirmed is left out rather than guessed. Last reviewed 2026-11-29.
+ * and anything not confirmed is left out rather than guessed. Last reviewed 2026-11-29. Deep Fission and X-energy moved to the public table after listing.
  */
 export type Segment = 'Fission' | 'Fusion'
 
@@ -27,16 +27,6 @@ export const PRIVATE_COMPANIES: PrivateCompany[] = [
     stats: [{ value: '500 MW', label: 'Google/TVA deal' }, { value: 'Apr 2026', label: 'Hermes 2 groundbreaking' }],
     source: 'https://www.ans.org/news/2026-04-21/article-7964/kairos-power-breaks-ground-on-first-powerproducing-reactor-in-oak-ridge/',
     website: 'https://kairospower.com',
-  },
-  {
-    name: 'Deep Fission',
-    segment: 'Fission',
-    tech: 'Borehole reactor',
-    hq: 'Berkeley, CA',
-    bayArea: true,
-    stats: [{ value: '$80M', label: 'raised, Feb 2026' }, { value: 'May 2026', label: 'Nasdaq IPO filing' }],
-    source: 'https://www.orrick.com/en/News/2026/02/Deep-Fission-Closes-80-Million-Private-Placement',
-    website: 'https://deepfission.com',
   },
   {
     name: 'Radiant',
@@ -81,15 +71,6 @@ export const PRIVATE_COMPANIES: PrivateCompany[] = [
     stats: [{ value: '$100M', label: 'Series C, Dec 2025' }, { value: '5 MW', label: 'pilot at Texas A&M' }],
     source: 'https://techcrunch.com/2025/12/16/nuclear-startup-last-energy-raises-100m-for-its-steel-encased-micro-reactor',
     website: 'https://www.lastenergy.com',
-  },
-  {
-    name: 'X-energy',
-    segment: 'Fission',
-    tech: 'Pebble-bed reactor',
-    hq: 'Rockville, MD',
-    stats: [{ value: 'Nov 2026', label: 'NRC construction permit' }, { value: '4 units', label: 'with Dow in Texas' }],
-    source: 'https://www.ans.org/news/article-8573/nrc-issues-construction-permit-for-dowxenergy-long-mott-project/',
-    website: 'https://x-energy.com',
   },
   {
     name: 'TerraPower',

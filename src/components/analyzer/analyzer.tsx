@@ -138,8 +138,8 @@ export function Analyzer() {
           ))}
         </nav>
       ) : null}
-      <main className={cn('grid grid-cols-1 gap-4 p-4', fin || history.length ? 'lg:h-[calc(100svh-3.5rem)] lg:grid-cols-[260px_minmax(0,1fr)_360px] lg:overflow-hidden' : 'mx-auto w-full max-w-3xl pt-10')}>
-        {/* Left: watchlist + observations */}
+      <main className={cn('grid grid-cols-1 gap-4 p-4', fin || history.length ? 'lg:h-[calc(100svh-3.5rem)] lg:grid-cols-[280px_minmax(0,1fr)_400px] lg:overflow-hidden 2xl:grid-cols-[340px_minmax(0,1fr)_520px]' : 'w-full pt-10 lg:px-8')}>
+        {/* Left: watchlist, rating, observations */}
         <div className="flex min-h-0 flex-col gap-4 lg:overflow-y-auto">
           {history.length ? (
           <Panel title="Analyzed" className="shrink-0" right={<button type="button" onClick={clearHistory} className="text-[11px] text-(--accent) hover:underline">Clear</button>}>
@@ -180,10 +180,45 @@ export function Analyzer() {
             </div>
           </Panel>
           ) : null}
+          {rating && rating.composite !== null ? (
+          <Panel id="rating" title="Screening rating" className="shrink-0">
+            {rating ? (
+              <div className="flex flex-col gap-3 p-3">
+                <div className="flex items-end justify-between">
+                  <div>
+                    <p className={cn('num text-4xl leading-none font-bold', scoreTone(rating.composite))}>{Math.round(rating.composite)}</p>
+                    <p className="mt-1 text-[11px] text-(--muted)">{rating.used}/{rating.total} categories</p>
+                    {rating.note ? <p className="text-[11px] text-(--muted)">{rating.note}</p> : null}
+                    {rating.providerInputs > 0 ? <p className="text-[11px] text-(--muted)">{rating.providerInputs} input{rating.providerInputs > 1 ? 's' : ''} from Finnhub</p> : null}
+                  </div>
+                  <Chip className={cn('text-sm', tierTone[rating.tier])}>{rating.tier}</Chip>
+                </div>
+                {ratingSummary ? <p className="text-xs text-(--muted)">{ratingSummary}</p> : null}
+                <div className="flex flex-col gap-1.5">
+                  {rating.categories.filter((c) => c.score !== null).map((c) => (
+                    <div key={c.id} title={c.basis.join('\n')} className="relative flex items-center justify-between overflow-hidden rounded px-2 py-1">
+                      <span className="absolute inset-y-0 left-0" style={{ width: `${c.score ?? 0}%`, background: c.score === null ? 'transparent' : scoreDepth(c.score) }} />
+                      <span className="relative text-xs">{c.label}</span>
+                      <span className={cn('num relative text-xs font-semibold', scoreTone(c.score))}>{Math.round(c.score as number)}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+          </Panel>
+          ) : null}
+
+          {results && results.notes.notes.length ? (
+          <Panel title="Observations" className="min-h-40 flex-1">
+            <ul className="min-h-0 overflow-y-auto">
+              {results.notes.notes.map((n, i) => <NoteRow key={i} n={n} />)}
+            </ul>
+          </Panel>
+          ) : null}
         </div>
 
         {/* Center: header, chart, loader, tables */}
-        <div className="flex min-h-0 flex-col gap-4 lg:overflow-y-auto">
+        <div className={cn('flex min-h-0 flex-col gap-4 lg:overflow-y-auto', !fin && !history.length && 'lg:grid lg:grid-cols-2 lg:items-stretch')}>
           {!fin ? (
             <section className="rounded-2xl border border-(--line) bg-(--panel) p-6 shadow-[0_1px_2px_rgba(16,24,40,0.05)] sm:p-8">
               <h1 className="text-3xl font-bold leading-tight tracking-tight sm:text-4xl">Read any company&apos;s filings in seconds.</h1>
@@ -394,43 +429,8 @@ export function Analyzer() {
           <TrendPanel series={series} />
         </div>
 
-        {/* Right: rating + ratio book */}
+        {/* Right: ratio book */}
         <div className="flex min-h-0 flex-col gap-4 lg:overflow-y-auto">
-          {rating && rating.composite !== null ? (
-          <Panel id="rating" title="Screening rating" className="shrink-0">
-            {rating ? (
-              <div className="flex flex-col gap-3 p-3">
-                <div className="flex items-end justify-between">
-                  <div>
-                    <p className={cn('num text-4xl leading-none font-bold', scoreTone(rating.composite))}>{Math.round(rating.composite)}</p>
-                    <p className="mt-1 text-[11px] text-(--muted)">{rating.used}/{rating.total} categories</p>
-                    {rating.note ? <p className="text-[11px] text-(--muted)">{rating.note}</p> : null}
-                    {rating.providerInputs > 0 ? <p className="text-[11px] text-(--muted)">{rating.providerInputs} input{rating.providerInputs > 1 ? 's' : ''} from Finnhub</p> : null}
-                  </div>
-                  <Chip className={cn('text-sm', tierTone[rating.tier])}>{rating.tier}</Chip>
-                </div>
-                {ratingSummary ? <p className="text-xs text-(--muted)">{ratingSummary}</p> : null}
-                <div className="flex flex-col gap-1.5">
-                  {rating.categories.filter((c) => c.score !== null).map((c) => (
-                    <div key={c.id} title={c.basis.join('\n')} className="relative flex items-center justify-between overflow-hidden rounded px-2 py-1">
-                      <span className="absolute inset-y-0 left-0" style={{ width: `${c.score ?? 0}%`, background: c.score === null ? 'transparent' : scoreDepth(c.score) }} />
-                      <span className="relative text-xs">{c.label}</span>
-                      <span className={cn('num relative text-xs font-semibold', scoreTone(c.score))}>{Math.round(c.score as number)}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ) : null}
-          </Panel>
-          ) : null}
-
-          {results && results.notes.notes.length ? (
-          <Panel title="Observations" className="min-h-40 flex-1">
-            <ul className="min-h-0 overflow-y-auto">
-              {results.notes.notes.map((n, i) => <NoteRow key={i} n={n} />)}
-            </ul>
-          </Panel>
-          ) : null}
           {book.length ? <RatioBook rows={book} prior={priorMap} industry={results?.industry} /> : null}
         </div>
       </main>
