@@ -1,69 +1,136 @@
-/* Nuclear tracker: same look as Signal Check. Cool gray desk, white sheets, navy ink, red pen for risk. Light only.
-   Chart pair #475467 / #d92d20 checked with the dataviz validator on white (CVD and contrast pass; gray is the intentional neutral). */
+/* Nuclear tracker: "control room". Deep midnight-teal, Cherenkov-blue glow, leaf green for clean energy.
+   Dark only (scoped to .nk; the analyzer keeps its own theme).
+   Reactor status marks use the dataviz reference status steps (good #0aac23, warning #fbb315, critical #dc3c3d),
+   always paired with a shape and a text label, never color alone. Single-series charts use --accent. */
 .nk {
-  --bg: #f2f4f7;
-  --card: #ffffff;
-  --ink: #101828;
-  --muted: #475467;
-  --faint: #98a2b3;
-  --line: #e4e7ec;
-  --bar: #475467;
-  --pen: #d92d20;
-  --pass: #067647;
-  background: var(--bg);
+  color-scheme: dark;
+  --bg: #04111a;
+  --bg-2: #071c24;
+  --card: rgba(255, 255, 255, 0.035);
+  --card-solid: #0a1f29;
+  --ink: #e6f6fb;
+  --muted: #9bb3bd;
+  --faint: #6b8590;
+  --line: rgba(148, 214, 235, 0.12);
+  --line-strong: rgba(56, 214, 255, 0.28);
+  --accent: #38d6ff;
+  --leaf: #4ade80;
+  --bar: #38d6ff;
+  --pen: #f87171;
+  --pass: #4ade80;
+  --good: #0aac23;
+  --warn: #fbb315;
+  --crit: #dc3c3d;
+  background:
+    radial-gradient(900px 520px at 12% -8%, rgba(56, 214, 255, 0.14), transparent 60%),
+    radial-gradient(700px 480px at 92% 8%, rgba(74, 222, 128, 0.08), transparent 60%),
+    linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%);
   color: var(--ink);
   font-family: var(--font-nk), ui-sans-serif, system-ui, sans-serif;
+  position: relative;
 }
 
-.nk .num {
+/* Faint engineering grid behind everything. */
+.nk::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(148, 214, 235, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 214, 235, 0.045) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.4) 60%, transparent 100%);
+}
+.nk > * {
+  position: relative;
+}
+
+.nk .num,
+.nk .mono {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
+}
+
+.nk .kicker {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.nk .glow-text {
+  background: linear-gradient(90deg, #e6f6fb 0%, #9eeaff 45%, #4ade80 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .nk .sheet {
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 16px;
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+  border-radius: 18px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 20px 60px -30px rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(6px);
+}
+
+.nk .card {
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  transition: border-color 150ms ease;
+}
+.nk .card:hover {
+  border-color: var(--line-strong);
 }
 
 .nk a:focus-visible,
-.nk button:focus-visible {
-  outline: 2px solid var(--ink);
+.nk button:focus-visible,
+.nk [tabindex]:focus-visible {
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
 .nk .tab {
   padding: 6px 12px;
-  border-radius: 8px;
-  font-size: 14px;
+  border-radius: 999px;
+  font-size: 13px;
   color: var(--muted);
+  border: 1px solid transparent;
   cursor: pointer;
 }
+.nk .tab:hover {
+  color: var(--ink);
+}
 .nk .tab[aria-pressed='true'] {
-  background: var(--ink);
-  color: #fff;
+  color: var(--ink);
+  border-color: var(--line-strong);
+  background: rgba(56, 214, 255, 0.1);
+  box-shadow: 0 0 18px -6px rgba(56, 214, 255, 0.6);
 }
 
 .nk .tip {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 8px;
+  background: rgba(7, 28, 36, 0.96);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
   padding: 8px 10px;
   font-size: 13px;
-  box-shadow: 0 4px 12px rgba(16, 24, 40, 0.08);
-}
-
-.nk .card {
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: 12px;
+  color: var(--ink);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
 }
 
 .nk .logo {
-  border-radius: 8px;
-  background: var(--card);
+  border-radius: 9px;
+  background: #f4fbfd;
   border: 1px solid var(--line);
   padding: 4px;
+}
+.nk span.logo {
+  background: rgba(56, 214, 255, 0.08);
+  color: var(--accent);
 }
 
 .nk .sort {
@@ -85,7 +152,7 @@
   cursor: pointer;
 }
 .nk .row:hover td {
-  background: #f9fafb;
+  background: rgba(56, 214, 255, 0.04);
 }
 
 .nk .chev {
@@ -98,14 +165,106 @@
   cursor: pointer;
 }
 .nk .chev:hover {
-  background: var(--bg);
+  background: rgba(56, 214, 255, 0.08);
   color: var(--ink);
 }
 .nk .chev svg {
   transition: transform 150ms ease;
 }
+
+/* Reactor core: the hero's slow-breathing glow. */
+.nk .core {
+  position: absolute;
+  width: 520px;
+  height: 520px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(56, 214, 255, 0.32) 0%, rgba(56, 214, 255, 0.08) 38%, transparent 68%);
+  filter: blur(10px);
+  animation: nk-breathe 7s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes nk-breathe {
+  0%,
+  100% {
+    transform: scale(0.94);
+    opacity: 0.75;
+  }
+  50% {
+    transform: scale(1.04);
+    opacity: 1;
+  }
+}
+
+/* Live indicator dot. */
+.nk .live {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--leaf);
+  box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.6);
+  animation: nk-ping 2s ease-out infinite;
+}
+@keyframes nk-ping {
+  0% {
+    box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.55);
+  }
+  100% {
+    box-shadow: 0 0 0 10px rgba(74, 222, 128, 0);
+  }
+}
+
+/* Map reactor halos pulse; offline units do not. */
+.nk .halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nk-halo 3.2s ease-out infinite;
+}
+@keyframes nk-halo {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+/* Briefing lines reveal one after another. */
+.nk .reveal {
+  opacity: 0;
+  animation: nk-reveal 600ms ease-out forwards;
+}
+@keyframes nk-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.nk .scan {
+  background: linear-gradient(90deg, transparent, rgba(56, 214, 255, 0.5), transparent);
+  height: 1px;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .nk .core,
+  .nk .live,
+  .nk .halo,
+  .nk .reveal,
   .nk .chev svg {
+    animation: none;
     transition: none;
+  }
+  .nk .reveal {
+    opacity: 1;
+  }
+  .nk .halo {
+    opacity: 0;
   }
 }

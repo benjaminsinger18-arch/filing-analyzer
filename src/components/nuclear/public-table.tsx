@@ -11,7 +11,7 @@ import { fmtDay, pct, RISK_MONTHS, usdCompact, usdM, type PublicRow } from './ty
 const FILTERS = ['All', 'Reactors', 'Fuel & parts'] as const
 type Filter = (typeof FILTERS)[number]
 
-type SortKey = 'name' | 'liquidity' | 'annualBurn' | 'runwayMonths' | 'marketCap' | 'cashShare' | 'federal'
+type SortKey = 'name' | 'liquidity' | 'annualBurn' | 'runwayMonths' | 'marketCap' | 'cashShare' | 'federal' | 'stock'
 const COLUMNS: { key: SortKey; label: string; className: string; title?: string }[] = [
   { key: 'name', label: 'Company', className: 'text-left' },
   { key: 'liquidity', label: 'Cash + inv.', className: 'text-right' },
@@ -20,6 +20,7 @@ const COLUMNS: { key: SortKey; label: string; className: string; title?: string 
   { key: 'marketCap', label: 'Market cap', className: 'hidden text-right lg:table-cell' },
   { key: 'cashShare', label: 'Cash ÷ mkt cap', className: 'hidden text-right lg:table-cell', title: 'How much of the market value is cash and investments' },
   { key: 'federal', label: 'Federal awards', className: 'hidden text-right xl:table-cell', title: 'Contracts and grants started since 2019 (USAspending.gov)' },
+  { key: 'stock', label: 'Stock, 1 yr', className: 'hidden text-right 2xl:table-cell', title: 'Share price over the last year, weekly closes (Yahoo Finance)' },
 ]
 
 const cashShare = (r: PublicRow) => (r.marketCap && r.liquidity != null ? r.liquidity / r.marketCap : null)
@@ -34,7 +35,9 @@ const sortValue = (r: PublicRow, k: SortKey): number | string =>
         ? (cashShare(r) ?? -Infinity)
         : k === 'federal'
           ? (r.federal?.total ?? 0)
-          : (r[k] ?? -Infinity)
+          : k === 'stock'
+            ? (r.stock?.change1y ?? -Infinity)
+            : (r[k] ?? -Infinity)
 
 const BURN_NOTE: Record<string, string> = {
   ttm: 'Burn covers the last 12 months of filings.',
@@ -226,6 +229,20 @@ export function PublicTable({ rows }: { rows: PublicRow[] }) {
                   <td className="num hidden py-3 pl-4 text-right lg:table-cell">{r.marketCap ? usdCompact(r.marketCap) : <span className="text-xs text-(--faint)" title="The latest filing gives no current share count, so market cap is not computed">no share count</span>}</td>
                   <td className="num hidden py-3 pl-4 text-right lg:table-cell">{cashShare(r) != null ? `${Math.round(cashShare(r)! * 100)}%` : <span className="text-xs text-(--faint)">needs market cap</span>}</td>
                   <td className="num hidden py-3 pl-4 text-right xl:table-cell">{r.federal?.total ? usdCompact(r.federal.total) : <span className="text-xs text-(--faint)" title="No contracts or grants to this company started since 2019 on USAspending.gov">none found</span>}</td>
+                  <td className="num hidden py-3 pl-4 text-right 2xl:table-cell">
+                    {r.stock ? (
+                      <span className="inline-flex items-center gap-2">
+                        <Sparkline points={r.stock.points} />
+                        {r.stock.change1y != null && (
+                          <span className={r.stock.change1y >= 0 ? 'text-(--pass)' : 'text-(--pen)'}>
+                            {r.stock.change1y >= 0 ? '▲' : '▼'} {Math.abs(Math.round(r.stock.change1y * 100))}%
+                          </span>
+                        )}
+                      </span>
+                    ) : (
+                      <span className="text-xs text-(--faint)">no price data</span>
+                    )}
+                  </td>
                   <td className="py-3 pl-2 text-right">
                     <button
                       type="button"
@@ -244,7 +261,7 @@ export function PublicTable({ rows }: { rows: PublicRow[] }) {
                 </tr>
                 {isOpen && (
                   <tr id={`detail-${r.ticker}`} className="border-b border-(--line)">
-                    <td colSpan={8}>
+                    <td colSpan={9}>
                       <Detail r={r} />
                     </td>
                   </tr>

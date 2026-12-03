@@ -1,5 +1,6 @@
 import type { Snapshot } from '@/lib/nuclear'
 import type { PublicCompany } from '@/data/nuclear/public'
+import type { PriceLine } from '@/lib/nuclear-live'
 
 export type FederalAward = { kind: 'contract' | 'grant'; amount: number; agency: string; start: string; description: string; url?: string }
 export type Federal = { since: string; total: number; count: number; top: FederalAward[] }
@@ -14,6 +15,8 @@ export type PublicRow = Snapshot &
     priceAsOf: string | null
     federal: Federal | null
     events: FilingEvent[]
+    /** Weekly closes over the last year (Yahoo), when available. */
+    stock: PriceLine | null
   }
 
 /** Runway below this many months is flagged as at risk. */
