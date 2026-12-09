@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-12-08",
+ "fetchedAt": "2026-12-09",
  "companies": {
   "OKLO": {
    "name": "Oklo Inc.",
@@ -3564,8 +3564,8 @@
     "asOf": "2026-11-04"
    },
    "price": {
-    "val": 19.1,
-    "asOf": "2026-12-08"
+    "val": 19.7,
+    "asOf": "2026-12-09"
    },
    "events": [
     {
@@ -7358,8 +7358,8 @@
    },
    "shares": null,
    "price": {
-    "val": 3.226,
-    "asOf": "2026-12-08"
+    "val": 3.07,
+    "asOf": "2026-12-09"
    },
    "events": [
     {
@@ -8228,10 +8228,17 @@
    },
    "shares": null,
    "price": {
-    "val": 7.495,
-    "asOf": "2026-12-08"
+    "val": 7.88,
+    "asOf": "2026-12-09"
    },
    "events": [
+    {
+     "date": "2026-12-09",
+     "items": [
+      "Leadership change"
+     ],
+     "url": "https://www.sec.gov/Archives/edgar/data/2088896/000208889626000012/xe-20261208.htm"
+    },
     {
      "date": "2026-12-04",
      "items": [
@@ -8269,13 +8276,6 @@
       "Investor update"
      ],
      "url": "https://www.sec.gov/Archives/edgar/data/2088896/000119312526256369/xe-20260604.htm"
-    },
-    {
-     "date": "2026-05-19",
-     "items": [
-      "Investor update"
-     ],
-     "url": "https://www.sec.gov/Archives/edgar/data/2088896/000208889626000005/xe-20260519.htm"
     }
    ],
    "federal": {
@@ -11202,8 +11202,8 @@
     "asOf": "2026-11-23"
    },
    "price": {
-    "val": 7.67,
-    "asOf": "2026-12-08"
+    "val": 7.68,
+    "asOf": "2026-12-09"
    },
    "events": [
     {
@@ -12948,8 +12948,8 @@
     "asOf": "2026-11-06"
    },
    "price": {
-    "val": 2.35,
-    "asOf": "2026-12-08"
+    "val": 2.72,
+    "asOf": "2026-12-09"
    },
    "events": [
     {
@@ -14077,7 +14077,7 @@
    },
    "price": {
     "val": 1.19,
-    "asOf": "2026-12-08"
+    "asOf": "2026-12-09"
    },
    "events": [
     {
@@ -16776,8 +16776,8 @@
     "asOf": "2026-10-30"
    },
    "price": {
-    "val": 3.43,
-    "asOf": "2026-12-08"
+    "val": 3.91,
+    "asOf": "2026-12-09"
    },
    "events": [
     {
@@ -20717,8 +20717,8 @@
     "asOf": "2022-03-01"
    },
    "price": {
-    "val": 76.981,
-    "asOf": "2026-12-08"
+    "val": 80.04,
+    "asOf": "2026-12-09"
    },
    "events": [
     {
@@ -24615,8 +24615,8 @@
     "asOf": "2026-10-30"
    },
    "price": {
-    "val": 131.278,
-    "asOf": "2026-12-08"
+    "val": 135.13,
+    "asOf": "2026-12-09"
    },
    "events": [
     {
@@ -28269,8 +28269,8 @@
     "asOf": "2026-11-16"
    },
    "price": {
-    "val": 2.85,
-    "asOf": "2026-12-08"
+    "val": 2.8,
+    "asOf": "2026-12-09"
    },
    "events": [
     {
@@ -28941,10 +28941,17 @@
    },
    "shares": null,
    "price": {
-    "val": 7.225,
-    "asOf": "2026-12-08"
+    "val": 6.92,
+    "asOf": "2026-12-09"
    },
    "events": [
+    {
+     "date": "2026-12-09",
+     "items": [
+      "Leadership change"
+     ],
+     "url": "https://www.sec.gov/Archives/edgar/data/2086716/000162828026078164/stdn-20261208.htm"
+    },
     {
      "date": "2026-12-07",
      "items": [
@@ -28979,13 +28986,6 @@
       "Other event"
      ],
      "url": "https://www.sec.gov/Archives/edgar/data/2086716/000162828026059165/stdn-20260827.htm"
-    },
-    {
-     "date": "2026-08-27",
-     "items": [
-      "Results"
-     ],
-     "url": "https://www.sec.gov/Archives/edgar/data/2086716/000162828026059143/stdn-20260826.htm"
     }
    ],
    "federal": {
@@ -31588,8 +31588,8 @@
     "asOf": "2026-10-28"
    },
    "price": {
-    "val": 3.1,
-    "asOf": "2026-12-08"
+    "val": 3.33,
+    "asOf": "2026-12-09"
    },
    "events": [
     {
