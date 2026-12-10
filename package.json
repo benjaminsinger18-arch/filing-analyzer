@@ -13,7 +13,8 @@
     "lint": "eslint",
     "test": "vitest run",
     "bench:build": "node scripts/build-benchmarks.mjs",
-    "nuclear:build": "node scripts/build-nuclear.mjs"
+    "nuclear:build": "node scripts/build-nuclear.mjs",
+    "cli:build": "node cli/build.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -41,6 +42,7 @@
     "@types/react-dom": "^19",
     "@types/topojson-client": "^3.1.5",
     "@types/topojson-specification": "^1.0.5",
+    "esbuild": "^0.28.2",
     "eslint": "^9",
     "eslint-config-next": "16.4.5",
     "tailwindcss": "^4",

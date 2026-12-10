@@ -75,6 +75,18 @@ A filing's numbers are read from the inline XBRL tags inside the HTML, mapped to
 | Styling | Tailwind CSS v4 | Dark and light themes from one token set |
 | Tests | Vitest, 65 tests | Parser, normalizer and every module run against fixture filings in CI |
 
+## Command line
+
+The same engine ships as the [`filing-analyzer`](https://www.npmjs.com/package/filing-analyzer) npm package, so you (or an AI agent) can run it without the web app:
+
+```bash
+export SEC_USER_AGENT="Your Name you@example.com"   # SEC requires a contact; sent only to sec.gov
+npx filing-analyzer@latest analyze AAPL              # latest 10-K: rating, every ratio, industry comparison
+npx filing-analyzer@latest analyze MSFT --form 10-Q --price 450
+```
+
+Commands: `search`, `filings`, `analyze` (`--form`, `--nth`, `--price`, `--industry`, `--json`). Source in [`cli/`](cli). Every push to `main` that changes `src/lib`, `src/modules`, the industry data or `cli/` publishes a new version from GitHub Actions (`.github/workflows/cli-release.yml`), so `@latest` always matches this repo.
+
 ## Quickstart
 
 ```bash

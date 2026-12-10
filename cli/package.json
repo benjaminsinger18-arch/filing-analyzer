@@ -1,0 +1,13 @@
+{
+  "name": "filing-analyzer",
+  "version": "0.1.0",
+  "description": "Analyze SEC 10-K and 10-Q filings from the command line: every key ratio, Piotroski and Altman scores, an industry comparison and a transparent 0-100 screening rating.",
+  "license": "MIT",
+  "type": "module",
+  "bin": { "filing-analyzer": "dist/filing-analyzer.mjs" },
+  "files": ["dist", "README.md"],
+  "engines": { "node": ">=20" },
+  "repository": { "type": "git", "url": "git+https://github.com/benjaminsinger18-arch/filing-analyzer.git", "directory": "cli" },
+  "homepage": "https://github.com/benjaminsinger18-arch/filing-analyzer#command-line",
+  "keywords": ["sec", "edgar", "10-k", "10-q", "xbrl", "financial-ratios", "piotroski", "altman-z", "cli"]
+}

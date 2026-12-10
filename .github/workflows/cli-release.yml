@@ -1,0 +1,54 @@
+name: Release CLI to npm
+
+# Every push to main that changes the analysis code (parser, ratio modules, rating, industry data or the
+# CLI itself) publishes a new version of the `filing-analyzer` npm package. The Agensi skill runs
+# `npx filing-analyzer@latest`, so its users get the change on their next run.
+# Version = major.minor from cli/package.json + this workflow's run number (0.1.7, 0.1.8, ...).
+# Uses npm trusted publishing (OIDC): no token in the repo.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/lib/**"
+      - "src/modules/**"
+      - "src/data/industry-*.json"
+      - "cli/**"
+      - ".github/workflows/cli-release.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: cli-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          cache: npm
+      - run: npm install -g npm@latest
+      - run: npm ci
+      - run: npm test
+      - name: Set version
+        run: |
+          base=$(node -p "require('./cli/package.json').version.split('.').slice(0,2).join('.')")
+          echo "CLI_VERSION=$base.${{ github.run_number }}" >> "$GITHUB_ENV"
+      - run: npm run cli:build
+      - name: Smoke test
+        run: |
+          [ "$(node cli/dist/filing-analyzer.mjs --version)" = "$CLI_VERSION" ]
+          node cli/dist/filing-analyzer.mjs --help > /dev/null
+      - name: Publish
+        working-directory: cli
+        run: |
+          npm version "$CLI_VERSION" --no-git-tag-version --allow-same-version
+          cp ../LICENSE .
+          npm publish --access public --provenance
