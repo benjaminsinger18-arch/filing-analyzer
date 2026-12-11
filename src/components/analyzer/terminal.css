@@ -1,4 +1,4 @@
-/* Light, simple dashboard look shared with the nuclear tracker and Signal Check:
+/* Light, simple dashboard look shared with Signal Check:
    cool gray desk, white cards, navy ink. Color only for status (green good, red bad, amber caution). Light only. */
 .terminal {
   /* Containing block for absolutely positioned children (e.g. sr-only text) so overflow clipping applies and the page itself never scrolls. */

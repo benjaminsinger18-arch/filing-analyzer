@@ -49,7 +49,7 @@ npm account: `bensinger18` (2FA with a security key / Touch ID or Windows Hello)
 
 ## After setup: how updates work
 
-- Any push to `main` that changes `src/lib/**`, `src/modules/**`, `src/data/industry-*.json` or `cli/**` (not its .md docs) publishes a new version automatically: `0.1.<run number>`. The nightly nuclear data commits do not trigger it.
+- Any push to `main` that changes `src/lib/**`, `src/modules/**`, `src/data/industry-*.json` or `cli/**` (not its .md docs) publishes a new version automatically: `0.1.<run number>`.
 - Skill users get it on their next run (`@latest`). Nothing to re-upload on Agensi.
 - Only changes to `agensi/filing-analyzer-skill/SKILL.md` need a new ZIP uploaded on Agensi.
 - To bump the minor version, change `version` in `cli/package.json` (e.g. `0.2.0`); the workflow keeps major.minor and replaces the patch.
