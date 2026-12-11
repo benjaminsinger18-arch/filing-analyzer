@@ -12,7 +12,12 @@ export type Potential = {
   tone: PotentialTone
   /** Plain-English reasons, strongest first. */
   points: string[]
+  /** Icon + 1-3 word label per point, same order and count as `points`. */
+  tags: PotentialTag[]
 }
+
+export type PotentialIcon = 'growth' | 'margin' | 'fcf' | 'losses' | 'runway' | 'slow'
+export type PotentialTag = { icon: PotentialIcon; text: string }
 
 const pct = (v: number) => `${(v * 100).toFixed(0)}%`
 
@@ -41,26 +46,45 @@ export function readPotential(
 
   if (!losing) {
     if (rev != null && rev >= 0.2) {
-      return { label: 'Profitable and growing fast', tone: 'good', points: [`Revenue up ${pct(rev)} while making money.`] }
+      return {
+        label: 'Profitable and growing fast',
+        tone: 'good',
+        points: [`Revenue up ${pct(rev)} while making money.`],
+        tags: [{ icon: 'growth', text: `+${pct(rev)} revenue` }],
+      }
     }
     return null
   }
 
   const points: string[] = []
+  const tags: PotentialTag[] = []
+  const add = (point: string, icon: PotentialIcon, text: string) => { points.push(point); tags.push({ icon, text }) }
   let strong = 0
-  if (rev != null && rev >= 0.2) { strong++; points.push(`Revenue up ${pct(rev)}: customers are buying fast.`) }
-  if (gm != null && gm >= 0.5) { strong++; points.push(`${pct(gm)} gross margin: each sale is profitable before overhead.`) }
-  if (fcfm != null && fcfm > 0) { strong++; points.push(`Free cash flow is positive (${pct(fcfm)} of revenue) despite the accounting loss.`) }
-  if (omDelta != null && omDelta >= 0.03) { strong++; points.push(`Losses are shrinking: operating margin up ${(omDelta * 100).toFixed(0)} pts in a year.`) }
+  if (rev != null && rev >= 0.2) { strong++; add(`Revenue up ${pct(rev)}: customers are buying fast.`, 'growth', `+${pct(rev)} revenue`) }
+  if (gm != null && gm >= 0.5) { strong++; add(`${pct(gm)} gross margin: each sale is profitable before overhead.`, 'margin', `${pct(gm)} gross margin`) }
+  if (fcfm != null && fcfm > 0) { strong++; add(`Free cash flow is positive (${pct(fcfm)} of revenue) despite the accounting loss.`, 'fcf', `FCF +${pct(fcfm)}`) }
+  if (omDelta != null && omDelta >= 0.03) {
+    strong++
+    const pts = (omDelta * 100).toFixed(0)
+    add(`Losses are shrinking: operating margin up ${pts} pts in a year.`, 'losses', `Margin +${pts} pts`)
+  }
   if (fcfAnnual != null && fcfAnnual < 0 && cash != null && cash > 0) {
     const years = cash / -fcfAnnual
-    if (years >= 3) { strong++; points.push(`About ${years >= 10 ? '10+' : years.toFixed(0)} years of cash at the current burn.`) }
-    else points.push(`Only about ${years < 1 ? 'under 1 year' : `${years.toFixed(1)} years`} of cash at the current burn.`)
+    if (years >= 3) {
+      strong++
+      const y = years >= 10 ? '10+' : years.toFixed(0)
+      add(`About ${y} years of cash at the current burn.`, 'runway', `${y} yrs cash`)
+    } else {
+      add(`Only about ${years < 1 ? 'under 1 year' : `${years.toFixed(1)} years`} of cash at the current burn.`, 'runway', years < 1 ? '<1 yr cash' : `${years.toFixed(1)} yrs cash`)
+    }
   }
 
   const slowGrowth = rev != null && rev < 0.1
-  if (strong >= 3 && !slowGrowth) return { label: 'Losing money, strong potential', tone: 'good', points }
-  if (strong >= 2) return { label: 'Losing money, some promise', tone: 'info', points }
-  if (slowGrowth) points.unshift(`Revenue growth is only ${pct(rev as number)}.`)
-  return { label: 'Losing money, few offsets', tone: 'watch', points }
+  if (strong >= 3 && !slowGrowth) return { label: 'Losing money, strong potential', tone: 'good', points, tags }
+  if (strong >= 2) return { label: 'Losing money, some promise', tone: 'info', points, tags }
+  if (slowGrowth) {
+    points.unshift(`Revenue growth is only ${pct(rev as number)}.`)
+    tags.unshift({ icon: 'slow', text: `Slow growth ${pct(rev as number)}` })
+  }
+  return { label: 'Losing money, few offsets', tone: 'watch', points, tags }
 }

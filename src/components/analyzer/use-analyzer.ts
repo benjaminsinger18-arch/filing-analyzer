@@ -18,9 +18,9 @@ import { seriesFor } from './trend'
 
 import { priorValues } from '@/modules/prior'
 
+import { DEFAULT_SETTINGS, LEGACY_MODULES_KEY, LEGACY_THEME_KEY, parseSettings, SETTINGS_KEY, type Settings } from './settings'
+
 const MAX_BYTES = 40 * 1024 * 1024
-const STORAGE_KEY = 'analyzer.disabledModules'
-const THEME_KEY = 'analyzer.theme'
 const HISTORY_KEY = 'analyzer.history'
 const HISTORY_MAX = 12
 export const keyOf = (f: Financials) => `${f.meta.name}|${f.meta.form}|${f.meta.periodEnd}`
@@ -46,8 +46,8 @@ export function useAnalyzer() {
   const [active, setActive] = useState(-1)
   const [formType, setFormType] = useState<'10-K' | '10-Q'>('10-K')
   const [filings, setFilings] = useState<FilingRef[] | null>(null)
-  const [enabled, setEnabled] = useState<Set<string>>(new Set(RATIO_MODULES.map((m) => m.id)))
-  const [dark, setDark] = useState(true)
+  const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS)
+  const settingsReady = useRef(false)
   const [drag, setDrag] = useState(false)
   const [chartTab, setChartTab] = useState<ChartTab>('income')
   const [bottomTab, setBottomTab] = useState<BottomTab>('ratios')
@@ -57,18 +57,43 @@ export function useAnalyzer() {
   const historyReady = useRef(false)
   const fileRef = useRef<HTMLInputElement>(null)
 
+  // Preferences: one stored object, migrated once from the old separate keys.
   useEffect(() => {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY)
-      if (raw) {
-        const disabled = new Set(JSON.parse(raw) as string[])
-        // eslint-disable-next-line react-hooks/set-state-in-effect -- restoring persisted preferences after hydration
-        setEnabled(new Set(RATIO_MODULES.map((m) => m.id).filter((id) => !disabled.has(id))))
-      }
-      const t = localStorage.getItem(THEME_KEY)
-      if (t) setDark(t === 'dark')
+      const s = parseSettings(localStorage.getItem(SETTINGS_KEY), { modules: localStorage.getItem(LEGACY_MODULES_KEY), theme: localStorage.getItem(LEGACY_THEME_KEY) })
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- restoring persisted preferences after hydration
+      setSettings(s)
+      setFormType(s.defaultForm)
+      setChartTab(s.defaultChart)
     } catch {}
+    settingsReady.current = true
   }, [])
+
+  useEffect(() => {
+    // The untouched initial object is never written, so a remount cannot overwrite stored settings with defaults.
+    if (!settingsReady.current || settings === DEFAULT_SETTINGS) return
+    try {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings))
+      localStorage.removeItem(LEGACY_MODULES_KEY)
+      localStorage.removeItem(LEGACY_THEME_KEY)
+    } catch {}
+  }, [settings])
+
+  // Theme and density go on <html> so dialogs and tooltips portalled to <body> share the tokens.
+  useEffect(() => {
+    const root = document.documentElement
+    root.dataset.fa = ''
+    root.dataset.faDensity = settings.density
+    const media = window.matchMedia('(prefers-color-scheme: dark)')
+    const apply = () => { root.dataset.faTheme = settings.theme === 'auto' ? (media.matches ? 'dark' : 'light') : settings.theme }
+    apply()
+    media.addEventListener('change', apply)
+    return () => media.removeEventListener('change', apply)
+  }, [settings.theme, settings.density])
+
+  const updateSettings = (patch: Partial<Settings>) => setSettings((s) => ({ ...s, ...patch }))
+  const resetSettings = () => setSettings({ ...DEFAULT_SETTINGS })
+  const enabled = useMemo(() => new Set(RATIO_MODULES.map((m) => m.id).filter((id) => !settings.disabledModules.includes(id))), [settings.disabledModules])
 
   // Analyzed filings survive a reload (parsed figures only, no market or industry data).
   useEffect(() => {
@@ -117,40 +142,10 @@ export function useAnalyzer() {
     window.history.replaceState(null, '', q.size ? `?${q}` : window.location.pathname)
   }, [fin, metaTicker, sourceUrl, bottomTab])
 
-  const toggleModule = (id: string) => {
-    setEnabled((prev) => {
-      const next = new Set(prev)
-      if (next.has(id)) next.delete(id)
-      else next.add(id)
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(RATIO_MODULES.map((m) => m.id).filter((id) => !next.has(id))))
-      } catch {}
-      return next
-    })
-  }
-
-  const enableAllModules = () => {
-    setEnabled(new Set(RATIO_MODULES.map((m) => m.id)))
-    try {
-      localStorage.removeItem(STORAGE_KEY)
-    } catch {}
-  }
-
-  const disableAllModules = () => {
-    setEnabled(new Set())
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(RATIO_MODULES.map((m) => m.id)))
-    } catch {}
-  }
-
-  const toggleTheme = () => {
-    setDark((d) => {
-      try {
-        localStorage.setItem(THEME_KEY, d ? 'light' : 'dark')
-      } catch {}
-      return !d
-    })
-  }
+  const toggleModule = (id: string) =>
+    setSettings((s) => ({ ...s, disabledModules: s.disabledModules.includes(id) ? s.disabledModules.filter((x) => x !== id) : [...s.disabledModules, id] }))
+  const enableAllModules = () => updateSettings({ disabledModules: [] })
+  const disableAllModules = () => updateSettings({ disabledModules: RATIO_MODULES.map((m) => m.id) })
 
   const results = useMemo(() => {
     if (!fin) return null
@@ -176,7 +171,7 @@ export function useAnalyzer() {
       setMarket(null)
       setPrice('')
       setPriceNote(null)
-      if (f.meta.ticker) void fetchMarket(f.meta.ticker)
+      if (f.meta.ticker && settings.autoPrice) void fetchMarket(f.meta.ticker)
     }
     void loadIndustry(f.meta.ticker ? `ticker=${encodeURIComponent(f.meta.ticker)}` : '')
     addHistory(f)
@@ -359,7 +354,7 @@ export function useAnalyzer() {
     fin && market?.priceAsOf ? Math.round((new Date(market.priceAsOf).getTime() - new Date(fin.meta.periodEnd).getTime()) / (30.44 * 864e5)) : 0
   const rating = results?.rating?.rating
   const scored = (rating?.categories ?? []).filter((c) => c.score !== null).sort((a, b) => (b.score as number) - (a.score as number))
-  const ratingSummary = scored.length >= 2 ? `Strongest: ${scored[0].label}. Weakest: ${scored[scored.length - 1].label}.` : null
+  const ratingSummary = scored.length >= 2 ? { best: scored[0], worst: scored[scored.length - 1] } : null
   const potential = useMemo(() => {
     if (!results || !fin) return null
     const v: Record<string, number | null> = {}
@@ -391,7 +386,6 @@ export function useAnalyzer() {
     clearHistory,
     compareKeys,
     compared,
-    dark,
     disableAllModules,
     drag,
     enableAllModules,
@@ -448,6 +442,8 @@ export function useAnalyzer() {
     tab,
     ticker,
     toggleModule,
-    toggleTheme,
+    settings,
+    updateSettings,
+    resetSettings,
   }
 }

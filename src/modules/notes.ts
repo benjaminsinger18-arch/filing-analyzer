@@ -20,8 +20,8 @@ export const notes: AnalysisModule = {
 
     const om = m('operating-margin')
     if (om !== null) {
-      if (om < 0) add('watch', `Lost money on operations: operating margin ${pct(om)}.`)
-      else if (om >= 0.2) add('good', `Strong operating margin of ${pct(om)}.`)
+      if (om < 0) add('watch', `Operating loss: ${pct(om)} margin.`)
+      else if (om >= 0.2) add('good', `Strong operating margin: ${pct(om)}.`)
     }
     // Margin change against the comparison period, from the filing's own prior-year figures.
     const oiNow = fin.cur.operatingIncome?.value
@@ -30,46 +30,46 @@ export const notes: AnalysisModule = {
     const revThen = fin.prior.revenue?.value
     if (oiNow !== undefined && revNow && oiThen !== undefined && revThen) {
       const change = oiNow / revNow - oiThen / revThen
-      if (change <= -0.03) add('watch', `Operating margin fell ${(Math.abs(change) * 100).toFixed(1)} points from the comparison period.`)
-      else if (change >= 0.03) add('good', `Operating margin rose ${(change * 100).toFixed(1)} points from the comparison period.`)
+      if (change <= -0.03) add('watch', `Operating margin down ${(Math.abs(change) * 100).toFixed(1)} pts.`)
+      else if (change >= 0.03) add('good', `Operating margin up ${(change * 100).toFixed(1)} pts.`)
     }
     const rg = m('rev-growth')
     if (rg !== null) {
-      if (rg < 0) add('watch', `Revenue fell ${pct(Math.abs(rg))} from the comparison period.`)
+      if (rg < 0) add('watch', `Revenue down ${pct(Math.abs(rg))}.`)
       else if (rg >= 0.15) add('good', `Revenue grew ${pct(rg)}.`)
     }
     const gm = m('gross-margin')
     const oi = m('oi-growth')
     if (rg !== null && oi !== null && rg > 0 && oi < 0) {
-      add('watch', 'Operating income fell even though revenue grew.')
+      add('watch', 'Operating income fell as revenue grew.')
     }
     if (gm !== null && gm < 0.2) add('info', `Thin gross margin: ${pct(gm)}.`)
 
     const cr = m('current-ratio')
-    if (cr !== null && cr < 1) add('watch', `Short-term bills exceed short-term assets (current ratio ${cr.toFixed(2)}).`)
+    if (cr !== null && cr < 1) add('watch', `Current ratio ${cr.toFixed(2)}: bills exceed short-term assets.`)
     const ic = m('interest-coverage')
-    if (ic !== null && ic < 0) add('watch', 'Operating loss: interest is not covered by operating profit.')
-    else if (ic !== null && ic < 2) add('watch', `Operating profit covers interest only ${ic.toFixed(1)}x.`)
+    if (ic !== null && ic < 0) add('watch', 'Interest not covered: operating loss.')
+    else if (ic !== null && ic < 2) add('watch', `Interest covered only ${ic.toFixed(1)}x.`)
     const lev = m('liabilities-assets')
     if (lev !== null && lev > 0.8) add('watch', `Liabilities fund ${pct(lev)} of assets.`)
     const de = m('debt-ebitda')
-    if (de !== null && de > 4) add('watch', `Debt equals ${de.toFixed(1)} years of EBITDA.`)
+    if (de !== null && de > 4) add('watch', `Debt: ${de.toFixed(1)}x EBITDA.`)
     const debtNow = fin.bsCur.debt?.value
     const debtThen = fin.bsPrior.debt?.value
     const eqNow = fin.bsCur.equity?.value
     const eqThen = fin.bsPrior.equity?.value
     if (debtNow && debtThen && eqNow !== undefined && eqThen !== undefined && debtNow / debtThen >= 1.25 && eqNow <= eqThen) {
-      add('watch', `Debt rose ${pct(debtNow / debtThen - 1)} while equity did not grow.`)
+      add('watch', `Debt up ${pct(debtNow / debtThen - 1)}, equity flat.`)
     }
 
     const oc = m('ocf-ni')
-    if (oc !== null && oc < 0.8) add('watch', `Cash from operations is only ${oc.toFixed(2)}x reported profit.`)
-    else if (oc !== null && oc > 1.2) add('good', `Cash from operations is ${oc.toFixed(2)}x reported profit.`)
+    if (oc !== null && oc < 0.8) add('watch', `Operating cash only ${oc.toFixed(2)}x profit.`)
+    else if (oc !== null && oc > 1.2) add('good', `Operating cash ${oc.toFixed(2)}x profit.`)
     const fm = m('fcf-margin')
-    if (fm !== null && fm < 0) add('watch', `Free cash flow is negative (${pct(fm)} of revenue).`)
+    if (fm !== null && fm < 0) add('watch', `Negative free cash flow: ${pct(fm)}.`)
 
     const dso = m('dso')
-    if (dso !== null && dso > 90) add('info', `Customers take about ${Math.round(dso)} days to pay.`)
+    if (dso !== null && dso > 90) add('info', `Customers pay in ~${Math.round(dso)} days.`)
 
     // Most important first: things to watch, then strengths, then context.
     const ranked = out.map((n, i) => ({ n, i })).sort((a, b) => ORDER[a.n.tone] - ORDER[b.n.tone] || a.i - b.i).map(({ n }) => n)

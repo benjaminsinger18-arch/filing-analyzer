@@ -5,6 +5,9 @@ const shortUsd = (v: number) => new Intl.NumberFormat('en-US', { style: 'currenc
 import { LINE_ITEM_LABELS, type Financials, type Items, type LineItem } from '@/lib/financials'
 import { cn } from '@/lib/utils'
 import { compactUsd } from './format'
+import { usd } from './settings'
+import { ArrowDownRight, ArrowUpRight, Briefcase, Coins, DollarSign, Wallet } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 
 export type ChartTab = 'income' | 'balance' | 'cash'
 
@@ -83,7 +86,20 @@ export function FundamentalsChart({ fin, tab }: { fin: Financials; tab: ChartTab
   )
 }
 
-export function StatStrip({ fin }: { fin: Financials }) {
+/** Two swatches naming the prior and current bars of the fundamentals chart. */
+export function ChartLegend({ fin, tab }: { fin: Financials; tab: ChartTab }) {
+  const src = chartSources(fin, tab)
+  return (
+    <div className="flex items-center gap-3 text-[11px] text-(--muted)">
+      <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm bg-(--line)" aria-hidden />{src.priorLabel}</span>
+      <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm bg-[linear-gradient(135deg,var(--up)_50%,var(--down)_50%)]" aria-hidden />{src.curLabel}</span>
+    </div>
+  )
+}
+
+const STAT_ICONS: Partial<Record<LineItem, LucideIcon>> = { revenue: DollarSign, operatingIncome: Briefcase, netIncome: Wallet, epsDiluted: Coins }
+
+export function StatStrip({ fin, numbers = 'short' }: { fin: Financials; numbers?: 'short' | 'full' }) {
   const src = chartSources(fin, 'income')
   const items = (['revenue', 'operatingIncome', 'netIncome', 'epsDiluted'] as LineItem[]).filter((i) => src.cur[i])
   if (!items.length) return null
@@ -93,11 +109,24 @@ export function StatStrip({ fin }: { fin: Financials }) {
         const cur = src.cur[i]!.value
         const prior = src.prior[i]?.value
         const chg = prior !== undefined && prior > 0 ? (cur - prior) / prior : null
+        const Icon = STAT_ICONS[i] ?? DollarSign
+        const Arrow = chg !== null && chg >= 0 ? ArrowUpRight : ArrowDownRight
         return (
-          <div key={i} className="rounded-xl border border-(--line) bg-(--panel-2) px-4 py-3">
-            <p className="text-sm text-(--muted)">{LINE_ITEM_LABELS[i]}</p>
-            <p className="num mt-1 text-xl font-bold">{i === 'epsDiluted' ? `$${cur.toFixed(2)}` : compactUsd(cur)}</p>
-            {chg !== null ? <p className={cn('num text-sm font-medium', chg >= 0 ? 'text-(--up)' : 'text-(--down)')}>{chg >= 0 ? '+' : ''}{(chg * 100).toFixed(1)}%</p> : null}
+          <div key={i} className="panel-soft rounded-2xl px-4 py-3">
+            <div className="flex items-center gap-2">
+              <span className="grid size-7 place-items-center rounded-lg bg-(--accent)/10 text-(--accent)"><Icon className="size-4" aria-hidden /></span>
+              <p className="text-sm text-(--muted)">{LINE_ITEM_LABELS[i]}</p>
+            </div>
+            <div className="mt-1.5 flex flex-wrap items-center gap-2">
+              <p className="num text-xl font-bold">{i === 'epsDiluted' ? `$${cur.toFixed(2)}` : usd(cur, numbers)}</p>
+              {chg !== null ? (
+                <span className={cn('num inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-xs font-medium', chg >= 0 ? 'bg-(--up-bg) text-(--up)' : 'bg-(--down-bg) text-(--down)')}>
+                  <Arrow className="size-3" aria-hidden />
+                  {(Math.abs(chg) * 100).toFixed(1)}%
+                  <span className="sr-only">{chg >= 0 ? ' up' : ' down'} vs. {src.priorLabel}</span>
+                </span>
+              ) : null}
+            </div>
           </div>
         )
       })}

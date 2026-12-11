@@ -3,7 +3,7 @@ import type { Metric, ModuleResult } from '@/modules/types'
 import { cn } from '@/lib/utils'
 import { formatMetric } from './format'
 import { GLOSSARY } from './glossary'
-import { BookOpen, Info, Percent, Hash, X as Times, CalendarDays, DollarSign, Gauge, Star } from 'lucide-react'
+import { ArrowDown, ArrowUp, BookOpen, Percent, Hash, X as Times, CalendarDays, DollarSign, Gauge, Star } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { Fold, Panel } from './ui'
 import { readTone } from './tables'
@@ -50,21 +50,38 @@ const UNIT_GROUPS: { unit: Metric['unit']; label: string; icon: LucideIcon }[] =
 /** The few ratios most people check first. Everything else is folded. */
 const HEADLINE = ['rev-growth', 'gross-margin', 'operating-margin', 'fcf-margin', 'current-ratio', 'debt-equity']
 
-const LEGEND = 'Small figure: change vs. a year earlier. Marker: vs. industry (● favorable, ○ unfavorable, ◐ on par). Green favorable, red unfavorable.'
+const UNIT_ICON = Object.fromEntries(UNIT_GROUPS.map((g) => [g.unit, g.icon])) as Partial<Record<Metric['unit'], LucideIcon>>
+
+/** Dot position and color on the "vs industry" bar, by read. */
+const IND_DOT: Record<string, string> = {
+  Unfavorable: 'left-0 bg-(--down)',
+  'On par': 'left-1/2 -translate-x-1/2 bg-(--accent)',
+  Favorable: 'right-0 bg-(--up)',
+}
 
 function Row({ m, prior, industry }: { m: Metric; prior: Record<string, number>; industry?: ModuleResult }) {
   const d = deltaLabel(m, prior[m.id])
   const ind = industry?.metrics.find((x) => x.id === INDUSTRY_ROW_FOR[m.id])?.compare
-  const dot = ind && ind.flag !== 'n/a' ? readTone[ind.read] : null
+  const dot = ind && ind.flag !== 'n/a' && readTone[ind.read] ? IND_DOT[ind.read] : null
+  const UnitIcon = UNIT_ICON[m.unit]
+  const Arrow = d && d.diff > 0 ? ArrowUp : ArrowDown
   return (
     <tr className="border-b border-(--line) last:border-0">
       <td className="px-4 py-1.5">
-        <span className={cn('text-xs', GLOSSARY[m.id] && 'cursor-help underline decoration-(--line) decoration-dotted underline-offset-2')} title={tip(m)}>{m.label}</span>
-        {dot ? <span className={cn('ml-1.5 text-[10px]', dot)} title={`${ind!.read} vs. industry`}>{ind!.read === 'Favorable' ? '●' : ind!.read === 'Unfavorable' ? '○' : '◐'}<span className="sr-only"> {ind!.read} vs. industry</span></span> : null}
+        <span className="flex items-center gap-1.5">
+          {UnitIcon ? <UnitIcon className="size-3 shrink-0 text-(--muted)" aria-hidden /> : null}
+          <span className={cn('text-xs', GLOSSARY[m.id] && 'cursor-help underline decoration-(--line) decoration-dotted underline-offset-2')} title={tip(m)}>{m.label}</span>
+          {dot ? (
+            <span className="relative ml-0.5 inline-block h-1 w-7 shrink-0 rounded-full bg-(--line)" title={`${ind!.read} vs. industry`}>
+              <span className={cn('absolute top-1/2 size-1.5 -translate-y-1/2 rounded-full', dot)} aria-hidden />
+              <span className="sr-only">{ind!.read} vs. industry</span>
+            </span>
+          ) : null}
+        </span>
       </td>
       <td className="px-4 py-1.5 text-right">
         <span className="num block text-xs font-medium">{formatMetric(m)}</span>
-        {d ? <span className={cn('num block text-[10px]', deltaTone(m.id, d.diff))} title="Change vs. one year earlier">{d.diff > 0 ? '▲' : '▼'} {d.text.replace(/^[+-]/, '')}</span> : null}
+        {d ? <span className={cn('num inline-flex items-center gap-0.5 text-[10px]', deltaTone(m.id, d.diff))} title="Change vs. one year earlier"><Arrow className="size-2.5" aria-hidden />{d.text.replace(/^[+-]/, '')}</span> : null}
       </td>
     </tr>
   )
@@ -73,7 +90,7 @@ function Row({ m, prior, industry }: { m: Metric; prior: Record<string, number>;
 export function RatioBook({ rows, prior, industry }: { rows: { m: Metric }[]; prior: Record<string, number>; industry?: ModuleResult }) {
   const headline = HEADLINE.map((id) => rows.find(({ m }) => m.id === id)?.m).filter((m): m is Metric => !!m)
   return (
-    <Panel id="ratios" title="Ratio book" icon={BookOpen} className="min-h-60 flex-1" right={<span title={LEGEND} className="cursor-help text-(--muted)"><Info className="size-4" aria-label={LEGEND} /></span>}>
+    <Panel id="ratios" title="Ratio book" icon={BookOpen} className="min-h-60 flex-1">
       <div className="min-h-0 overflow-y-auto">
         {headline.length ? (
           <div className="border-b border-(--line)">

@@ -4,6 +4,7 @@ import type { Financials } from '@/lib/financials'
 import { RATIO_MODULES } from '@/modules/registry'
 import type { Metric, ModuleResult } from '@/modules/types'
 import { formatMetric } from './format'
+import { LineChart as LineIcon } from 'lucide-react'
 import { Panel } from './ui'
 
 const SKIP = new Set(['industry', 'market', 'valuation'])
@@ -43,6 +44,7 @@ export function TrendPanel({ series }: { series: Series }) {
   return (
     <Panel
       title="Trend"
+      icon={LineIcon}
       className="shrink-0"
       right={
         <select value={sel.id} onChange={(e) => setPick(e.target.value)} aria-label="Trend metric" className="h-6 max-w-48 px-1 text-[11px]">

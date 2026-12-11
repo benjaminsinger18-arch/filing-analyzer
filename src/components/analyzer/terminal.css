@@ -1,8 +1,8 @@
-/* Light, simple dashboard look shared with Signal Check:
-   cool gray desk, white cards, navy ink. Color only for status (green good, red bad, amber caution). Light only. */
+/* Look borrowed from Signal Trainer: cool gray desk lit with soft blue, violet and teal light,
+   frosted white panels, navy ink, liquid-glass controls. Color carries status only (green good, red bad, amber caution).
+   Tokens live on <html data-fa> (set by the analyzer) so dialogs and popovers portalled to <body> get them too. */
+:root[data-fa],
 .terminal {
-  /* Containing block for absolutely positioned children (e.g. sr-only text) so overflow clipping applies and the page itself never scrolls. */
-  position: relative;
   --bg: #f2f4f7;
   --panel: #ffffff;
   --panel-2: #f9fafb;
@@ -15,16 +15,93 @@
   --down-bg: #fef3f2;
   --warn: #b54708;
   --warn-bg: #fffaeb;
-  --accent: #0e7490;
-  --leaf: #12b76a;
-  --sun: #f79009;
+  --accent: #2e6be6;
+  --violet: #7a4fe0;
+  --teal: #00927e;
   --depth-up: rgb(6 118 71 / 0.12);
   --depth-down: rgb(217 45 32 / 0.12);
-  /* Soft sky tint at the top: the only decoration besides the energy stripe. */
-  background: radial-gradient(1200px 420px at 50% -120px, rgb(14 116 144 / 0.09), transparent 70%), var(--bg);
+  --glass: rgba(255, 255, 255, 0.62);
+  --glass-rim: rgba(255, 255, 255, 0.75);
+  --glow: rgba(46, 107, 230, 0.18);
+  --pad: 1rem;
+  --gap: 1rem;
+  --row: 0.375rem;
+}
+
+:root[data-fa-theme='dark'],
+:root[data-fa-theme='dark'] .terminal {
+  color-scheme: dark;
+  --bg: #0b1220;
+  --panel: #111a2e;
+  --panel-2: #16213a;
+  --line: #24314d;
+  --fg: #e6ebf5;
+  --muted: #9aa6bf;
+  --up: #3ccb7f;
+  --up-bg: rgb(60 203 127 / 0.12);
+  --down: #ff6b5e;
+  --down-bg: rgb(255 107 94 / 0.12);
+  --warn: #f5a524;
+  --warn-bg: rgb(245 165 36 / 0.12);
+  --accent: #6b9bff;
+  --violet: #a587ff;
+  --teal: #2fd1b5;
+  --depth-up: rgb(60 203 127 / 0.16);
+  --depth-down: rgb(255 107 94 / 0.16);
+  --glass: rgba(17, 26, 46, 0.62);
+  --glass-rim: rgba(255, 255, 255, 0.08);
+  --glow: rgba(107, 155, 255, 0.14);
+}
+
+:root[data-fa-density='compact'],
+:root[data-fa-density='compact'] .terminal {
+  --pad: 0.625rem;
+  --gap: 0.625rem;
+  --row: 0.2rem;
+}
+
+/* Clear glass needs colour behind it to bend: plain radial and linear gradients only (the glass engine reads those). */
+:root[data-fa] body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(60rem 40rem at 8% -10%, rgba(46, 107, 230, 0.22), transparent 60%),
+    radial-gradient(50rem 36rem at 100% 10%, rgba(122, 79, 224, 0.16), transparent 60%),
+    radial-gradient(56rem 40rem at 50% 110%, rgba(0, 146, 126, 0.14), transparent 60%),
+    linear-gradient(180deg, #f5f7fb 0%, #eef2f8 100%);
+  background-attachment: fixed;
+}
+:root[data-fa-theme='dark'] body {
+  background-image:
+    radial-gradient(60rem 40rem at 8% -10%, rgba(46, 107, 230, 0.28), transparent 60%),
+    radial-gradient(50rem 36rem at 100% 10%, rgba(122, 79, 224, 0.22), transparent 60%),
+    radial-gradient(56rem 40rem at 50% 110%, rgba(0, 146, 126, 0.18), transparent 60%),
+    linear-gradient(180deg, #0b1220 0%, #0a0f1c 100%);
+}
+
+.terminal {
+  /* Containing block for absolutely positioned children (e.g. sr-only text) so overflow clipping applies and the page itself never scrolls. */
+  position: relative;
   color: var(--fg);
   font-family: var(--font-ui), ui-sans-serif, system-ui, sans-serif;
   font-size: 14px;
+}
+
+/* Frosted panel (not glass): holds content and the glass controls. */
+.fa-panel {
+  font-family: var(--font-ui), ui-sans-serif, system-ui, sans-serif;
+}
+.terminal .panel,
+.fa-panel {
+  background: var(--glass);
+  border: 1px solid var(--glass-rim);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 12px 40px -12px var(--glow);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+}
+/* A quieter inset card inside a panel. */
+.terminal .panel-soft {
+  background: color-mix(in srgb, var(--panel) 70%, transparent);
+  border: 1px solid var(--line);
 }
 
 .terminal .num {
@@ -42,10 +119,10 @@
 
 .terminal input,
 .terminal select {
-  background: var(--panel-2);
+  background: color-mix(in srgb, var(--panel) 80%, transparent);
   border: 1px solid var(--line);
   color: var(--fg);
-  border-radius: 8px;
+  border-radius: 10px;
   outline: none;
 }
 .terminal button:focus-visible,
@@ -81,11 +158,6 @@
   #appendix { padding: 0; }
 }
 
-/* Energy stripe under the nav: sun → leaf → sea. */
-.terminal .energy-stripe {
-  height: 3px;
-  background: linear-gradient(90deg, var(--sun), var(--leaf) 45%, var(--accent));
-}
 .terminal .brand-mark {
-  background: linear-gradient(135deg, var(--leaf), var(--accent));
+  background: linear-gradient(135deg, var(--accent), var(--violet));
 }

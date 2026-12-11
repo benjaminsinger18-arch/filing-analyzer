@@ -1,4 +1,5 @@
 import { Fragment, useState } from 'react'
+import { AlertTriangle, Info, TrendingUp } from 'lucide-react'
 import { RUBRIC_TABLES } from '@/modules/rating'
 import type { Metric, ModuleResult, Note } from '@/modules/types'
 import { cn } from '@/lib/utils'
@@ -135,10 +136,11 @@ export function RubricTable() {
 }
 
 export function NoteRow({ n }: { n: Note }) {
-  const dot = n.tone === 'good' ? 'bg-(--up)' : n.tone === 'watch' ? 'bg-(--warn)' : 'bg-(--muted)'
+  const Icon = n.tone === 'good' ? TrendingUp : n.tone === 'watch' ? AlertTriangle : Info
+  const color = n.tone === 'good' ? 'text-(--up)' : n.tone === 'watch' ? 'text-(--warn)' : 'text-(--muted)'
   return (
     <li className="flex gap-2 border-b border-(--line) px-3 py-2 last:border-0">
-      <span className={cn('mt-1.5 size-1.5 shrink-0 rounded-full', dot)} />
+      <Icon className={cn('mt-0.5 size-3.5 shrink-0', color)} aria-hidden />
       <p className="text-xs leading-relaxed">{n.text}</p>
     </li>
   )
