@@ -6,7 +6,6 @@ export function Footer() {
       </p>
       <p className="mt-1">
         A rules-based screen of one filing. Not investment advice.{' '}
-        <a className="text-(--accent) underline" href="/nuclear">Advanced nuclear tracker</a>{' · '}
         <a className="text-(--accent) underline" href="https://github.com/benjaminsinger18-arch/filing-analyzer" target="_blank" rel="noreferrer">Source on GitHub</a>
       </p>
     </footer>

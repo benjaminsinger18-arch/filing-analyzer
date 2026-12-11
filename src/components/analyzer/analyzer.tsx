@@ -1,7 +1,7 @@
 'use client'
 
 import { Fragment } from 'react'
-import { AlertTriangle, BarChart3, Check, FileSearch, Gauge, History, Leaf, ListChecks, Search, SlidersHorizontal, Sprout, Sun, TrendingUp, Upload, Wind } from 'lucide-react'
+import { AlertTriangle, BarChart3, Check, FileSearch, Gauge, History, Leaf, ListChecks, Search, SlidersHorizontal, Sprout, TrendingUp, Upload, Wind } from 'lucide-react'
 import './terminal.css'
 
 import { RATIO_MODULES } from '@/modules/registry'
@@ -249,12 +249,12 @@ export function Analyzer() {
                 {([
                   [FileSearch, 'Straight from the SEC', '10-K and 10-Q data, no middleman.'],
                   [Wind, 'Ratios, explained', 'Each one shows its formula.'],
-                  [Sun, 'Energy deep-dive', 'Nuclear cash and runway tracker.'],
+                  [Sprout, 'Growth, in context', 'Losing money can still mean big potential.'],
                 ] as const).map(([Icon, t, d]) => (
                   <div key={t} className="flex gap-3">
                     <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-(--up-bg) text-(--accent)"><Icon className="size-4" /></span>
                     <div>
-                      <dt className="font-semibold">{t === 'Energy deep-dive' ? <a href="/nuclear" className="hover:underline">{t}</a> : t}</dt>
+                      <dt className="font-semibold">{t}</dt>
                       <dd className="text-sm text-(--muted)">{d}</dd>
                     </div>
                   </div>
