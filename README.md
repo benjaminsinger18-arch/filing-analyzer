@@ -85,7 +85,7 @@ npx filing-analyzer@latest analyze AAPL              # latest 10-K: rating, ever
 npx filing-analyzer@latest analyze MSFT --form 10-Q --price 450
 ```
 
-Commands: `search`, `filings`, `analyze` (`--form`, `--nth`, `--price`, `--industry`, `--json`). Source in [`cli/`](cli). Every push to `main` that changes `src/lib`, `src/modules`, the industry data or `cli/` publishes a new version from GitHub Actions (`.github/workflows/cli-release.yml`), so `@latest` always matches this repo.
+Commands: `search`, `filings`, `analyze` (`--form`, `--nth`, `--price`, `--industry`, `--json`). Source in [`cli/`](cli); release steps in [`cli/RELEASING.md`](cli/RELEASING.md). Every push to `main` that changes `src/lib`, `src/modules`, the industry data or `cli/` publishes a new version from GitHub Actions (`.github/workflows/cli-release.yml`), so `@latest` always matches this repo.
 
 ## Quickstart
 
