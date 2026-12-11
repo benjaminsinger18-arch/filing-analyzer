@@ -2,17 +2,17 @@
 
 The `filing-analyzer` npm package is the command-line version of this app (`cli/`). The Agensi skill in `agensi/` runs `npx filing-analyzer@latest`, so whatever is published to npm is what skill users get.
 
-## Status (2026-12-10)
+## Status (2026-12-11)
 
 - [x] CLI written and tested (`cli/src/main.ts`), committed and pushed.
 - [x] Release workflow added: `.github/workflows/cli-release.yml`.
-- [ ] **First publish to npm.** Not done yet. The package name `filing-analyzer` was free on 2026-12-10.
-- [ ] **Trusted publisher on npmjs.com.** Not done yet.
+- [x] **First publish to npm.** 0.1.0 published by hand on 2026-12-11.
+- [x] **Trusted publisher on npmjs.com.** Set 2026-12-11 (GitHub Actions, `cli-release.yml`, npm publish allowed). The workflow published 0.1.2 with provenance (run 48813769604).
 - [ ] **Agensi listing.** Not submitted yet (wait until the package is on npm).
 
-The first workflow run (run 48673848946) failed at the Publish step with `E404 ... filing-analyzer@0.1.1 could not be found or you do not have permission`. That is expected: npm only lets GitHub Actions publish a package that already exists and trusts this repo.
+The first workflow run (run 48673848946, before setup) failed at the Publish step with `E404 ... filing-analyzer@0.1.1 could not be found or you do not have permission`. That is expected: npm only lets GitHub Actions publish a package that already exists and trusts this repo.
 
-## One-time setup (do once, on any computer)
+## One-time setup (done 2026-12-11; kept for reference)
 
 npm account: `bensinger18` (2FA with a security key / Touch ID or Windows Hello).
 
