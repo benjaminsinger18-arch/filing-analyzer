@@ -8,7 +8,7 @@ The `filing-analyzer` npm package is the command-line version of this app (`cli/
 - [x] Release workflow added: `.github/workflows/cli-release.yml`.
 - [x] **First publish to npm.** 0.1.0 published by hand on 2026-12-11.
 - [x] **Trusted publisher on npmjs.com.** Set 2026-12-11 (GitHub Actions, `cli-release.yml`, npm publish allowed). The workflow published 0.1.2 with provenance (run 48813769604).
-- [ ] **Agensi listing.** Not submitted yet (wait until the package is on npm).
+- [x] **Agensi listing.** Submitted for review 2026-12-11 ("SEC Filing Analyzer: 10-K and 10-Q Health Check", Free). Demo = real Costco run.
 
 The first workflow run (run 48673848946, before setup) failed at the Publish step with `E404 ... filing-analyzer@0.1.1 could not be found or you do not have permission`. That is expected: npm only lets GitHub Actions publish a package that already exists and trusts this repo.
 
