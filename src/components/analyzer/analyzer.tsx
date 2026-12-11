@@ -1,7 +1,7 @@
 'use client'
 
 import { Fragment } from 'react'
-import { Check, FileSearch, Leaf, SlidersHorizontal, Sun, Upload, Wind } from 'lucide-react'
+import { AlertTriangle, BarChart3, Check, FileSearch, Gauge, History, Leaf, ListChecks, Search, SlidersHorizontal, Sprout, Sun, TrendingUp, Upload, Wind } from 'lucide-react'
 import './terminal.css'
 
 import { RATIO_MODULES } from '@/modules/registry'
@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils'
 import { FundamentalsChart, StatStrip, CHART_ITEMS, type ChartTab } from './charts'
 import { scoreDepth, scoreTone, tierTone } from './format'
 import { IndustryTable, MarketTable, NoteRow, RatioTable, RubricTable } from './tables'
-import { Chip, Panel, Tab } from './ui'
+import { Chip, Fold, Panel, Tab } from './ui'
 import { ComparePanel } from './compare'
 import { downloadCsv, ratiosCsv } from './export'
 import { RatioBook } from './ratio-book'
@@ -68,6 +68,7 @@ export function Analyzer() {
     rating,
     ratingOf,
     ratingSummary,
+    potential,
     ratioRows,
     results,
     retry,
@@ -101,13 +102,13 @@ export function Analyzer() {
           <span className="brand-mark grid size-8 place-items-center rounded-lg text-white" aria-hidden>
             <Leaf className="size-4" />
           </span>
-          <span className="text-lg font-bold tracking-tight">Filing Analyzer</span>
+          <span className="whitespace-nowrap text-lg font-bold tracking-tight">Filing Analyzer</span>
           <span className="hidden text-sm text-(--muted) sm:inline">Any 10-K or 10-Q, scored in seconds. Not investment advice.</span>
         </div>
         <div className="flex items-center gap-2">
           <a href="#appendix" onClick={(e) => jumpTo(e, 'appendix')} className="rounded px-2 py-1 text-xs text-(--muted) hover:text-(--fg)">Appendix</a>
           <details className="relative">
-            <summary className="flex cursor-pointer list-none items-center gap-1.5 rounded px-2 py-1 text-xs text-(--muted) hover:text-(--fg)">
+            <summary className="flex cursor-pointer list-none items-center gap-1.5 whitespace-nowrap rounded px-2 py-1 text-xs text-(--muted) hover:text-(--fg)">
               <SlidersHorizontal className="size-3.5" /> Show / hide
             </summary>
             <div className="absolute right-0 z-20 mt-1 flex w-72 flex-col gap-0.5 rounded-md border border-(--line) bg-(--panel) p-2 shadow-xl">
@@ -142,46 +143,49 @@ export function Analyzer() {
         {/* Left: watchlist, rating, observations */}
         <div className="flex min-h-0 flex-col gap-4 lg:overflow-y-auto">
           {history.length ? (
-          <Panel title="Analyzed" className="shrink-0" right={<button type="button" onClick={clearHistory} className="text-[11px] text-(--accent) hover:underline">Clear</button>}>
+          <section className="shrink-0 overflow-hidden rounded-xl border border-(--line) bg-(--panel) shadow-[0_1px_2px_rgba(16,24,40,0.05)]">
+            <Fold key={fin ? 'open-filing' : 'no-filing'} defaultOpen={!fin} icon={History} title={<span className="text-[15px] font-semibold tracking-tight">Analyzed</span>} meta={history.length}>
+              <div className="flex justify-end border-t border-(--line) px-3 py-1"><button type="button" onClick={clearHistory} className="text-[11px] text-(--accent) hover:underline">Clear</button></div>
             <div className="max-h-72 overflow-y-auto">
-              {history.length > 0 ? (
-                <table className="w-full text-left">
-                  <thead>
-                    <tr className="text-[11px] text-(--muted)">
-                      <th className="px-3 py-1.5 font-medium">Company</th>
-                      <th className="px-3 py-1.5 text-right font-medium">Score</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {history.map((h) => {
-                      const s = ratingOf(h)
-                      const active = fin === h
-                      return (
-                        <tr key={`${h.meta.name}${h.meta.form}${h.meta.periodEnd}`} onClick={() => setFin(h)} onKeyDown={(e) => { if (e.key === 'Enter') setFin(h) }} tabIndex={0} aria-selected={active} className={cn('cursor-pointer border-t border-(--line) hover:bg-(--panel-2)', active && 'bg-(--accent)/15 shadow-[inset_4px_0_0_var(--accent)]')}>
-                          <td className="px-3 py-1.5">
-                            <input
-                              type="checkbox"
-                              aria-label={`Compare ${h.meta.ticker ?? h.meta.name} ${h.meta.form} ${h.meta.periodEnd}`}
-                              checked={compareKeys.includes(keyOf(h))}
-                              onClick={(e) => e.stopPropagation()}
-                              onChange={() => setCompareKeys((c) => (c.includes(keyOf(h)) ? c.filter((k) => k !== keyOf(h)) : [...c, keyOf(h)].slice(-2)))}
-                              className="float-left mt-1 mr-2"
-                            />
-                            <span className="block font-semibold">{h.meta.ticker ?? h.meta.name}</span>
-                            <span className="block text-[11px] text-(--muted)">{h.meta.form} · {h.meta.periodEnd}</span>
-                          </td>
-                          <td className={cn('num px-3 py-1.5 text-right text-sm font-semibold', scoreTone(s))}>{s ?? ''}</td>
-                        </tr>
-                      )
-                    })}
-                  </tbody>
-                </table>
-              ) : null}
-            </div>
-          </Panel>
+                {history.length > 0 ? (
+                  <table className="w-full text-left">
+                    <thead>
+                      <tr className="text-[11px] text-(--muted)">
+                        <th className="px-3 py-1.5 font-medium">Company</th>
+                        <th className="px-3 py-1.5 text-right font-medium">Score</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {history.map((h) => {
+                        const s = ratingOf(h)
+                        const active = fin === h
+                        return (
+                          <tr key={`${h.meta.name}${h.meta.form}${h.meta.periodEnd}`} onClick={() => setFin(h)} onKeyDown={(e) => { if (e.key === 'Enter') setFin(h) }} tabIndex={0} aria-selected={active} className={cn('cursor-pointer border-t border-(--line) hover:bg-(--panel-2)', active && 'bg-(--accent)/15 shadow-[inset_4px_0_0_var(--accent)]')}>
+                            <td className="px-3 py-1.5">
+                              <input
+                                type="checkbox"
+                                aria-label={`Compare ${h.meta.ticker ?? h.meta.name} ${h.meta.form} ${h.meta.periodEnd}`}
+                                checked={compareKeys.includes(keyOf(h))}
+                                onClick={(e) => e.stopPropagation()}
+                                onChange={() => setCompareKeys((c) => (c.includes(keyOf(h)) ? c.filter((k) => k !== keyOf(h)) : [...c, keyOf(h)].slice(-2)))}
+                                className="float-left mt-1 mr-2"
+                              />
+                              <span className="block font-semibold">{h.meta.ticker ?? h.meta.name}</span>
+                              <span className="block text-[11px] text-(--muted)">{h.meta.form} · {h.meta.periodEnd}</span>
+                            </td>
+                            <td className={cn('num px-3 py-1.5 text-right text-sm font-semibold', scoreTone(s))}>{s ?? ''}</td>
+                          </tr>
+                        )
+                      })}
+                    </tbody>
+                  </table>
+                ) : null}
+              </div>
+            </Fold>
+          </section>
           ) : null}
           {rating && rating.composite !== null ? (
-          <Panel id="rating" title="Screening rating" className="shrink-0">
+          <Panel id="rating" title="Screening rating" icon={Gauge} className="shrink-0">
             {rating ? (
               <div className="flex flex-col gap-3 p-3">
                 <div className="flex items-end justify-between">
@@ -194,6 +198,19 @@ export function Analyzer() {
                   <Chip className={cn('text-sm', tierTone[rating.tier])}>{rating.tier}</Chip>
                 </div>
                 {ratingSummary ? <p className="text-xs text-(--muted)">{ratingSummary}</p> : null}
+                {potential ? (
+                  <div className={cn('rounded-lg border p-2.5', potential.tone === 'good' ? 'border-(--up)/30 bg-(--up-bg)' : potential.tone === 'watch' ? 'border-(--down)/30 bg-(--down-bg)' : 'border-(--warn)/30 bg-(--warn-bg)')}>
+                    <p className={cn('flex items-center gap-1.5 text-xs font-semibold', potential.tone === 'good' ? 'text-(--up)' : potential.tone === 'watch' ? 'text-(--down)' : 'text-(--warn)')}>
+                      {potential.tone === 'good' ? (potential.label.startsWith('Profitable') ? <TrendingUp className="size-3.5" aria-hidden /> : <Sprout className="size-3.5" aria-hidden />) : <AlertTriangle className="size-3.5" aria-hidden />}
+                      {potential.label}
+                    </p>
+                    {potential.points.length ? (
+                      <ul className="mt-1.5 flex flex-col gap-1">
+                        {potential.points.slice(0, 3).map((t) => <li key={t} className="text-[11px] leading-snug text-(--fg)">{t}</li>)}
+                      </ul>
+                    ) : null}
+                  </div>
+                ) : null}
                 <div className="flex flex-col gap-1.5">
                   {rating.categories.filter((c) => c.score !== null).map((c) => (
                     <div key={c.id} title={c.basis.join('\n')} className="relative flex items-center justify-between overflow-hidden rounded px-2 py-1">
@@ -209,10 +226,15 @@ export function Analyzer() {
           ) : null}
 
           {results && results.notes.notes.length ? (
-          <Panel title="Observations" className="min-h-40 flex-1">
-            <ul className="min-h-0 overflow-y-auto">
-              {results.notes.notes.map((n, i) => <NoteRow key={i} n={n} />)}
+          <Panel title="Observations" icon={ListChecks} className="shrink-0">
+            <ul>
+              {results.notes.notes.slice(0, 3).map((n, i) => <NoteRow key={i} n={n} />)}
             </ul>
+            {results.notes.notes.length > 3 ? (
+              <Fold title={`${results.notes.notes.length - 3} more`} className="border-t">
+                <ul>{results.notes.notes.slice(3).map((n, i) => <NoteRow key={i} n={n} />)}</ul>
+              </Fold>
+            ) : null}
           </Panel>
           ) : null}
         </div>
@@ -240,7 +262,9 @@ export function Analyzer() {
               </dl>
             </section>
           ) : null}
-          <Panel title="Load filing" className="relative shrink-0">
+          {(() => {
+            const loader = (
+              <>
             <div className={cn('grid grid-cols-1 gap-3 p-4', !fin && 'md:grid-cols-2')}>
               <div className="flex flex-col gap-2">
                 <p className="text-xs font-semibold">Search company or ticker</p>
@@ -375,7 +399,18 @@ export function Analyzer() {
             <div role="alert">
               {error ? <p className="mx-3 mb-3 rounded bg-(--down-bg) px-3 py-2 text-xs text-(--down)">{error} Try another filing, or upload the .htm file.{retry ? <button type="button" onClick={() => { setRetry(null); retry() }} className="ml-2 underline">Retry</button> : null}</p> : null}
             </div>
-          </Panel>
+              </>
+            )
+            return fin ? (
+              <section className="relative shrink-0 rounded-xl border border-(--line) bg-(--panel) shadow-[0_1px_2px_rgba(16,24,40,0.05)]">
+                <Fold key={fin.meta.sourceUrl ?? fin.meta.name} icon={Search} title={<span className="text-sm font-semibold">Load another filing</span>} defaultOpen={!!error}>
+                  {loader}
+                </Fold>
+              </section>
+            ) : (
+              <Panel title="Load filing" icon={Search} className="relative shrink-0">{loader}</Panel>
+            )
+          })()}
 
           {compared.length === 2 ? (
             <ComparePanel a={compared[0]} b={compared[1]} ra={histResults.get(compared[0]) ?? {}} rb={histResults.get(compared[1]) ?? {}} onClose={() => setCompareKeys([])} />
@@ -384,6 +419,7 @@ export function Analyzer() {
           {fin ? (
           <Panel
             id="chart"
+            icon={BarChart3}
             title={`${fin.meta.ticker ?? ''} ${fin.meta.name}`.trim()}
             right={
               fin ? (

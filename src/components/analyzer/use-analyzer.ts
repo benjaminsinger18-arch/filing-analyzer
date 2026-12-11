@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { readPotential } from '@/modules/potential'
 
 import './terminal.css'
 import type { Financials, IndustryBenchmark, MarketData } from '@/lib/financials'
@@ -359,6 +360,14 @@ export function useAnalyzer() {
   const rating = results?.rating?.rating
   const scored = (rating?.categories ?? []).filter((c) => c.score !== null).sort((a, b) => (b.score as number) - (a.score as number))
   const ratingSummary = scored.length >= 2 ? `Strongest: ${scored[0].label}. Weakest: ${scored[scored.length - 1].label}.` : null
+  const potential = useMemo(() => {
+    if (!results || !fin) return null
+    const v: Record<string, number | null> = {}
+    for (const m of RATIO_MODULES.flatMap((mod) => results[mod.id]?.metrics ?? [])) v[m.id] = m.value
+    const months = fin.basis === 'annual' ? 12 : ({ Q1: 3, Q2: 6, Q3: 9 } as Record<string, number>)[fin.meta.fiscalPeriod ?? ''] ?? 0
+    const fcf = v['fcf']
+    return readPotential(v, priorMap, fin.bsCur.cash?.value, fcf != null && months ? (fcf * 12) / months : undefined)
+  }, [results, fin, priorMap])
   const industryRows = results?.industry?.metrics.filter(industryRowVisible).length ?? 0
   const marketRows = results?.market?.metrics.length ?? 0
   const tab: BottomTab = (bottomTab === 'industry' && !industryRows) || (bottomTab === 'market' && !marketRows) ? 'ratios' : bottomTab
@@ -414,6 +423,7 @@ export function useAnalyzer() {
     rating,
     ratingOf,
     ratingSummary,
+    potential,
     ratioRows: book,
     results,
     retry,
