@@ -59,7 +59,7 @@ A filing's numbers are read from the inline XBRL tags inside the HTML, mapped to
 | Charts | Recharts | Statement chart, trend lines and comparison bars from one dataset shape |
 | Formulas | KaTeX | The appendix renders each ratio as real notation with the inputs filled in |
 | Styling | Tailwind CSS v4 | Dark and light themes from one token set |
-| Tests | Vitest, 65 tests | Parser, normalizer and every module run against fixture filings in CI |
+| Tests | Vitest, 88 tests | Parser, normalizer and every module run against fixture filings in CI |
 
 ## Command line
 
@@ -116,11 +116,22 @@ The SEC requires a name and email on every request, so `SEC_USER_AGENT` is the o
 - **10-Q annualization.** Flow-over-balance ratios on a quarterly filing are scaled to a year and flagged, so a 10-Q and a 10-K read on the same scale.
 - **In-browser iXBRL parsing.** Dropped-in filings are parsed client-side; the server only proxies allowlisted `sec.gov` URLs.
 - **URL as state.** Ticker, form, filing, tabs and compare selection live in the address bar, so any view is a shareable link.
-- **Strict TypeScript and 65 tests** over the parser, normalizer, gap-fill, prior-period and benchmark logic, run on every push by GitHub Actions.
+- **Strict TypeScript and 88 tests** over the parser, normalizer, gap-fill, prior-period and benchmark logic, run on every push by GitHub Actions.
+
+## Finance data work
+
+- **Raw XBRL tags to standard line items.** ~30 line items (revenue, COGS, debt, liabilities...), each from an ordered list of us-gaap tags (`src/lib/ixbrl/normalize.ts`).
+- **Lineage on every number.** Each value keeps its source tag, or a `derived:` note with the math (gross profit, operating income, liabilities).
+- **Consolidated only.** Segment / dimensional facts are skipped; period matched by end date and length.
+- **Fallbacks, flagged.** Missing total liabilities = total L&E - equity. Debt = noncurrent + current parts, tags listed.
+- **Tie-out test.** Assets = liabilities + equity within $1M, both dates, incl. the derived path. Runs in CI.
+- **No silent zeros.** Missing inputs show n/a with the reason. Provider fills marked as such, never overwrite filing figures.
+- **Bank vs corporate.** Banks get NIM, efficiency, provisions, loans/deposits and their own rating rubric.
+- **10-Q annualization.** ROA, ROE, turnover, P/E etc. scaled x4 and flagged on quarterly filings.
 
 ## Roadmap
 
-- Live demo on Vercel.
+- ~~Live demo on Vercel.~~ Done: https://filing-analyzer.vercel.app
 - 20-F and 40-F support for foreign filers.
 - Peer selection: compare against a hand-picked set of tickers instead of the Damodaran industry average.
 - Segment breakdowns where a filing tags them.
