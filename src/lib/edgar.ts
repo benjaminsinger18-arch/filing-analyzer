@@ -27,7 +27,7 @@ export async function lookupCik(ticker: string): Promise<{ cik: string; name: st
     'https://www.sec.gov/files/company_tickers.json',
   )
   const hit = Object.values(data).find((c) => c.ticker.toUpperCase() === ticker.toUpperCase())
-  if (!hit) throw new EdgarError(`No SEC registrant found for ticker "${ticker}".`, 404)
+  if (!hit) throw new EdgarError(`No SEC filings for "${ticker}". It may be a private company (only public companies file 10-Ks), or try its stock ticker, e.g. SNOW.`, 404)
   return { cik: String(hit.cik_str).padStart(10, '0'), name: hit.title }
 }
 
