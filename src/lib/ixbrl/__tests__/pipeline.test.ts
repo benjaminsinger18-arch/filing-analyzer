@@ -145,3 +145,32 @@ describe('modules', () => {
     expect(text).toMatch(/Operating loss/)
   })
 })
+
+describe('balance sheet tie-out', () => {
+  // Assets = liabilities + equity, within $1M (filings round to the nearest million).
+  const ties = (b: ReturnType<typeof normalize>['bsCur']) =>
+    Math.abs(b.assets!.value - (b.liabilities!.value + b.equity!.value)) <= 1 * M
+
+  it('ties for both balance sheet dates', () => {
+    const f = normalize(parseIxbrl(buildFixture()))
+    expect(ties(f.bsCur)).toBe(true)
+    expect(ties(f.bsPrior)).toBe(true)
+  })
+
+  it('still ties when liabilities are derived from total liabilities and equity', () => {
+    const html = buildFixture()
+      .replaceAll('us-gaap:Liabilities"', 'us-gaap:LiabilitiesAndStockholdersEquity"')
+      .replace('contextRef="E24" unitRef="usd" decimals="-6" scale="6" >900', 'contextRef="E24" unitRef="usd" decimals="-6" scale="6" >2,000')
+      .replace('contextRef="E23" unitRef="usd" decimals="-6" scale="6" >900', 'contextRef="E23" unitRef="usd" decimals="-6" scale="6" >1,800')
+    const f = normalize(parseIxbrl(html))
+    expect(f.bsCur.liabilities?.tag).toMatch(/derived/)
+    expect(f.bsCur.liabilities?.value).toBe(900 * M)
+    expect(ties(f.bsCur)).toBe(true)
+    expect(ties(f.bsPrior)).toBe(true)
+  })
+
+  it('catches a balance sheet that does not tie', () => {
+    const f = normalize(parseIxbrl(buildFixture()))
+    expect(ties({ ...f.bsCur, equity: { value: 1_200 * M, tag: 'test' } })).toBe(false)
+  })
+})
