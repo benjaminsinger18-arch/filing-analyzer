@@ -3,7 +3,6 @@
 import { Check, DollarSign, Layers, RefreshCw, Search, Upload } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { GlassButton } from '@/components/liquid-glass'
-import { GlassPopover, GlassPopoverContent, GlassPopoverTrigger } from '@/components/liquid-glass/glass-popover'
 import { Segmented, Tip } from './ui'
 import { EXAMPLES, type useAnalyzer } from './use-analyzer'
 
@@ -65,7 +64,7 @@ export function Loader({ a, fileRef }: { a: A; fileRef: React.RefObject<HTMLInpu
               ) : null}
             </div>
             <Segmented label="Form type" value={a.formType} onChange={(f) => a.changeForm(f)} options={[{ value: '10-K', label: '10-K' }, { value: '10-Q', label: '10-Q' }]} size="md" />
-            <PricePopover a={a} />
+            <PriceField a={a} />
           </div>
 
           {!fin && !filings?.length ? (
@@ -141,18 +140,16 @@ export function Loader({ a, fileRef }: { a: A; fileRef: React.RefObject<HTMLInpu
   )
 }
 
-function PricePopover({ a }: { a: A }) {
+function PriceField({ a }: { a: A }) {
   return (
-    <GlassPopover>
-      <GlassPopoverTrigger aria-label="Share price" className="h-10 px-3"><DollarSign className="size-4" aria-hidden /><span className="num text-sm">{a.price || 'Price'}</span></GlassPopoverTrigger>
-      <GlassPopoverContent className="flex w-64 flex-col gap-2 p-3 text-(--fg)">
-        <div className="flex items-center gap-2">
-          <input value={a.price} onChange={(e) => { a.setPrice(e.target.value); a.setPriceNote(null) }} inputMode="decimal" placeholder="185.50" aria-label="Share price" className="num h-9 w-28 rounded-lg border border-(--line) bg-transparent px-2 text-sm" />
-          <button type="button" onClick={() => void a.fetchMarket()} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-current/10 px-3 text-xs font-semibold hover:bg-current/15"><RefreshCw className="size-3.5" aria-hidden />Latest</button>
-        </div>
-        {a.priceNote ? <p className="text-[11px] opacity-70">{a.priceNote}</p> : null}
-        {a.gapMonths > 6 ? <p className="text-[11px] text-(--warn)">{a.gapMonths} mo after period end</p> : null}
-      </GlassPopoverContent>
-    </GlassPopover>
+    <div className="flex flex-wrap items-center gap-2">
+      <div className="relative">
+        <DollarSign className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-(--muted)" aria-hidden />
+        <input value={a.price} onChange={(e) => { a.setPrice(e.target.value); a.setPriceNote(null) }} inputMode="decimal" placeholder="Price" aria-label="Share price" className="num h-10 w-28 rounded-full! pr-3 pl-9" />
+      </div>
+      <button type="button" onClick={() => void a.fetchMarket()} className="inline-flex items-center gap-1 text-xs font-semibold text-(--accent) hover:underline"><RefreshCw className="size-3" aria-hidden />Latest</button>
+      {a.priceNote ? <span className="text-[11px] text-(--muted)">{a.priceNote}</span> : null}
+      {a.gapMonths > 6 ? <span className="text-[11px] text-(--warn)">{a.gapMonths} mo after period end</span> : null}
+    </div>
   )
 }
