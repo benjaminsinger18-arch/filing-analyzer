@@ -3,8 +3,9 @@
 import { readFileSync } from 'node:fs'
 import benchmarks from '@/data/industry-benchmarks.json'
 import tickerData from '@/data/industry-tickers.json'
-import { companyList, EdgarError, fetchFilingHtml, latestFilings, lookupCik } from '@/lib/edgar'
+import { companyList, companySic, EdgarError, fetchFilingHtml, latestFilings, lookupCik } from '@/lib/edgar'
 import type { Financials, IndustryBenchmark } from '@/lib/financials'
+import { industryForSic } from '@/lib/industry'
 import { normalize, NotIxbrlError } from '@/lib/ixbrl/normalize'
 import { isIxbrl, parseIxbrl } from '@/lib/ixbrl/parse'
 import { rankCompanies } from '@/lib/search'
@@ -189,7 +190,8 @@ async function main() {
     if (!target) throw new EdgarError('Give a ticker, a sec.gov filing URL or a saved .htm file.', 400)
     const base = await resolveFiling(target, a)
     const t = base.meta.ticker?.toUpperCase()
-    const indName = typeof a.industry === 'string' ? a.industry : t ? (tickers[t] ?? tickers[t.replace(/\./g, '-')]) : undefined
+    const sic = base.meta.cik ? await companySic(base.meta.cik).catch(() => undefined) : undefined
+    const indName = typeof a.industry === 'string' ? a.industry : (industryForSic(sic) ?? (t ? (tickers[t] ?? tickers[t.replace(/\./g, '-')]) : undefined))
     if (typeof a.industry === 'string' && !industries[a.industry]) {
       const names = Object.keys(industries).filter((n) => n.toLowerCase().includes(String(a.industry).toLowerCase()))
       throw new EdgarError(`No industry named "${a.industry}". Close matches: ${names.slice(0, 8).join('; ') || 'none'}`, 400)

@@ -170,18 +170,7 @@ export function Analyzer() {
                     <Chip className="bg-(--fg) text-(--bg)">{fin.meta.form}{fin.meta.fiscalPeriod ? ` ${fin.meta.fiscalPeriod}` : ''}</Chip>
                     {fin.basis === 'quarter' ? <Tip content="Quarter ratios annualized x4"><Chip className="bg-(--warn-bg) text-(--warn)">x4</Chip></Tip> : null}
                     <Chip className="num bg-(--panel-2) text-(--muted)"><CalendarDays aria-hidden />{fin.meta.periodEnd}</Chip>
-                    <label className="relative inline-flex items-center">
-                      <Building2 className="pointer-events-none absolute left-2 size-3.5 text-(--muted)" aria-hidden />
-                      <select
-                        value=""
-                        onChange={(e) => e.target.value && void a.loadIndustry(`name=${encodeURIComponent(e.target.value)}`)}
-                        aria-label="Industry"
-                        className="h-7 max-w-44 rounded-full! pr-2 pl-7 text-[11px]"
-                      >
-                        <option value="">{a.industry ? a.industry.name : 'Industry'}</option>
-                        {a.industryOptions.map((o) => <option key={o} value={o}>{o}</option>)}
-                      </select>
-                    </label>
+                    {a.industry ? <Chip className="bg-(--panel-2) text-(--muted)"><Building2 aria-hidden />{a.industry.name}</Chip> : null}
                     {fin.meta.sourceUrl ? (
                       <Tip content="Open filing on SEC">
                         <a className="grid size-7 place-items-center rounded-full text-(--accent) hover:bg-(--accent)/10" href={fin.meta.sourceUrl} target="_blank" rel="noreferrer" aria-label="Open filing"><ExternalLink className="size-3.5" /></a>

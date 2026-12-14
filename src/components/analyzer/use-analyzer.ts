@@ -37,7 +37,6 @@ export function useAnalyzer() {
   const [price, setPrice] = useState('')
   const [market, setMarket] = useState<MarketData | null>(null)
   const [industry, setIndustry] = useState<IndustryBenchmark | null>(null)
-  const [industryOptions, setIndustryOptions] = useState<string[]>([])
   const [priceNote, setPriceNote] = useState<string | null>(null)
   const [ticker, setTicker] = useState('')
   const [symbol, setSymbol] = useState<string | null>(null)
@@ -157,7 +156,6 @@ export function useAnalyzer() {
     try {
       const res = await fetch(`/api/industry?${params}`)
       const body = await res.json()
-      setIndustryOptions(body.options ?? [])
       setIndustry(body.industry ?? null)
     } catch {
       setIndustry(null)
@@ -173,7 +171,10 @@ export function useAnalyzer() {
       setPriceNote(null)
       if (f.meta.ticker && settings.autoPrice) void fetchMarket(f.meta.ticker)
     }
-    void loadIndustry(f.meta.ticker ? `ticker=${encodeURIComponent(f.meta.ticker)}` : '')
+    const q = new URLSearchParams()
+    if (f.meta.cik) q.set('cik', f.meta.cik)
+    if (f.meta.ticker) q.set('ticker', f.meta.ticker)
+    void loadIndustry(q.toString())
     addHistory(f)
   }
 
@@ -402,10 +403,8 @@ export function useAnalyzer() {
     histResults,
     history,
     industry,
-    industryOptions,
     industryRows,
     loadFiling,
-    loadIndustry,
     loadMany,
     loading,
     marketRows,

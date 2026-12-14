@@ -1,7 +1,9 @@
 import { NextResponse } from 'next/server'
 import benchmarks from '@/data/industry-benchmarks.json'
 import tickerData from '@/data/industry-tickers.json'
+import { companySic } from '@/lib/edgar'
 import type { IndustryBenchmark } from '@/lib/financials'
+import { industryForSic } from '@/lib/industry'
 
 type Row = Record<string, number | null>
 const industries = benchmarks.industries as unknown as Record<string, Row & { firms: number }>
@@ -23,18 +25,19 @@ function build(name: string): IndustryBenchmark | null {
 }
 
 /**
- * GET /api/industry?ticker=AAPL  -> matched industry benchmark (or null) + all industry names
- * GET /api/industry?name=Software%20(System%20%26%20Application) -> that industry's benchmark
+ * GET /api/industry?cik=1640147&ticker=SNOW -> the filer's industry benchmark (or null).
+ * One industry, picked from the SEC SIC code; Damodaran's ticker list is the fallback.
  */
 export async function GET(req: Request) {
   const sp = new URL(req.url).searchParams
-  const options = Object.keys(industries).filter((n) => !n.startsWith('Total Market'))
-  const name = sp.get('name')
+  const cik = sp.get('cik')?.replace(/\D/g, '')
   const ticker = sp.get('ticker')?.trim().toUpperCase()
-  const resolved = name ?? (ticker ? (tickers[ticker] ?? tickers[ticker.replace(/\./g, '-')]) : undefined)
+  let sic: string | undefined
+  if (cik) sic = await companySic(cik).catch(() => undefined)
+  const resolved = industryForSic(sic) ?? (ticker ? (tickers[ticker] ?? tickers[ticker.replace(/\./g, '-')]) : undefined)
   return NextResponse.json({
     industry: resolved ? build(resolved) : null,
-    options,
+    sic: sic ?? null,
     source: { name: benchmarks.source, url: benchmarks.url, note: benchmarks.note },
   })
 }

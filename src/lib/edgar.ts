@@ -51,6 +51,12 @@ export async function hasPeriodicFilings(cik: string): Promise<boolean> {
   return ok
 }
 
+/** The filer's SIC code from its SEC submissions record, or undefined when it has none. */
+export async function companySic(cik: string): Promise<string | undefined> {
+  const sub = await getJson<{ sic?: string }>(`https://data.sec.gov/submissions/CIK${cik.padStart(10, '0')}.json`)
+  return sub.sic || undefined
+}
+
 export type FilingRef = { form: string; filingDate: string; accession: string; primaryDocument: string; reportDate: string; url: string }
 
 export async function latestFilings(cik: string, forms: string[], limit = 4): Promise<FilingRef[]> {

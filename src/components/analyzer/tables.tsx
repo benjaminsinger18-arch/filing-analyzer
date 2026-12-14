@@ -112,7 +112,7 @@ export function RubricTable() {
       <p className="text-(--muted)">
         Each metric maps to 0-100 through these tiers; a category averages its metrics; the composite averages the categories. 75+ Strong, 60+ Solid, 45+ Mixed, else Weak.
         Banks use their own rubric, because a bank&apos;s balance sheet is mostly deposits and debt by design and its operating cash flow swings with lending.
-        Both rubrics add <b>Vs. industry</b>: each business ratio compared with the selected industry&apos;s average scores 100 if favorable, 65 on par, 25 unfavorable (valuation multiples are left out). Changing the industry changes this category and the composite.
+        Both rubrics add <b>Vs. industry</b>: each business ratio compared with the filer&apos;s industry average (set from its SEC SIC code) scores 100 if favorable, 65 on par, 25 unfavorable (valuation multiples are left out).
       </p>
       {(['industrial', 'bank'] as const).map((r) => (
         <div key={r} className="overflow-x-auto">
